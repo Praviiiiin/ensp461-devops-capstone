@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shortlink-config
+data:
+  PGHOST: shortlink-db
+  PGPORT: "5432"
+  PGDATABASE: shortlink
+  PGCONNECT_TIMEOUT: "3"
+  PGAPPNAME: shortlink

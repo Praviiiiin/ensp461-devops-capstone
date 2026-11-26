@@ -1,0 +1,39 @@
+# Identity used by scripts/bluegreen.py (via kubectl --as). It can change the two colour
+# Deployments and the two Services in this namespace and read pods, nothing else.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pv-deployer
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pv-deployer
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [shortlink-blue, shortlink-green]
+    verbs: [get, patch]
+  - apiGroups: [apps]
+    resources: [deployments/scale]
+    resourceNames: [shortlink-blue, shortlink-green]
+    verbs: [get, patch, update]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets]
+    verbs: [list, watch]
+  - apiGroups: [""]
+    resources: [services]
+    resourceNames: [shortlink, shortlink-preview]
+    verbs: [get, patch]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pv-deployer
+subjects:
+  - {kind: ServiceAccount, name: pv-deployer, namespace: pv-shortlink}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: pv-deployer}

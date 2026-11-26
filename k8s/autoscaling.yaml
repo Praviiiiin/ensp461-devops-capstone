@@ -1,0 +1,45 @@
+# One HPA and PDB per colour. An HPA leaves a Deployment alone while it is scaled to 0,
+# so the idle colour stays at zero until the deploy script scales it up.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: shortlink-blue
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: shortlink-blue}
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 60}}
+  behavior:
+    scaleDown: {stabilizationWindowSeconds: 60}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: shortlink-green
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: shortlink-green}
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 60}}
+  behavior:
+    scaleDown: {stabilizationWindowSeconds: 60}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: shortlink-blue
+spec:
+  minAvailable: 1
+  selector: {matchLabels: {app: shortlink, colour: blue}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: shortlink-green
+spec:
+  minAvailable: 1
+  selector: {matchLabels: {app: shortlink, colour: green}}

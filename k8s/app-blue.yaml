@@ -1,0 +1,74 @@
+# Blue and green are identical apart from the colour. scripts/bluegreen.py sets the image,
+# version and replica count of the idle colour and flips the live Service selector.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shortlink-blue
+  labels: {app: shortlink, colour: blue}
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: shortlink, colour: blue}
+  template:
+    metadata:
+      labels: {app: shortlink, colour: blue}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: {matchLabels: {app: shortlink, colour: blue}}
+      containers:
+        - name: shortlink
+          image: shortlink:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: APP_COLOUR, value: blue}
+            - {name: APP_VERSION, value: "1.0.0"}
+            - {name: PGPASSWORD, valueFrom: {secretKeyRef: {name: shortlink-db, key: PGPASSWORD}}}
+            - {name: PGUSER, valueFrom: {secretKeyRef: {name: shortlink-db, key: PGUSER}}}
+          envFrom:
+            - configMapRef: {name: shortlink-config}
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            # keep serving while the endpoint removal propagates to kube-proxy
+            preStop: {sleep: {seconds: 5}}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 192Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {medium: Memory, sizeLimit: 16Mi}

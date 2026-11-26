@@ -1,0 +1,65 @@
+# Default deny for everything in the namespace, then an explicit allow-list.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+---
+# App pods: HTTP from anywhere (LoadBalancer traffic), egress only to the database.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: shortlink-app
+spec:
+  podSelector: {matchLabels: {app: shortlink}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports: [{protocol: TCP, port: 8080}]
+  egress:
+    - to: [{podSelector: {matchLabels: {app: shortlink-db}}}]
+      ports: [{protocol: TCP, port: 5432}]
+---
+# Database: only app pods and backup/restore jobs may connect; Prometheus may scrape the exporter.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: shortlink-db
+spec:
+  podSelector: {matchLabels: {app: shortlink-db}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: shortlink}}
+        - podSelector: {matchLabels: {db-client: "true"}}
+      ports: [{protocol: TCP, port: 5432}]
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: pv-monitoring}}
+      ports: [{protocol: TCP, port: 9187}]
+---
+# Backup and restore jobs: egress to the database only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-clients
+spec:
+  podSelector: {matchLabels: {db-client: "true"}}
+  policyTypes: [Egress]
+  egress:
+    - to: [{podSelector: {matchLabels: {app: shortlink-db}}}]
+      ports: [{protocol: TCP, port: 5432}]

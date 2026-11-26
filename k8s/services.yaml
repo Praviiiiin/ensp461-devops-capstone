@@ -1,0 +1,23 @@
+# Live service: the colour in its selector receives all user traffic.
+apiVersion: v1
+kind: Service
+metadata:
+  name: shortlink
+  labels: {app: shortlink, role: live}
+spec:
+  type: LoadBalancer
+  selector: {app: shortlink, colour: blue}
+  ports:
+    - {name: http, port: 18080, targetPort: http}
+---
+# Preview service: always points at the idle colour for smoke tests and analysis.
+apiVersion: v1
+kind: Service
+metadata:
+  name: shortlink-preview
+  labels: {app: shortlink, role: preview}
+spec:
+  type: LoadBalancer
+  selector: {app: shortlink, colour: green}
+  ports:
+    - {name: http, port: 18081, targetPort: http}
