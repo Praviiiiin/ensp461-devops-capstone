@@ -1,0 +1,100 @@
+# CI/CD for ShortLink. scripts/pipeline.sh runs the same gates locally in the same order.
+name: ci-cd
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/shortlink
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: astral-sh/setup-uv@v6
+      - name: Lint (ruff)
+        run: uvx ruff@0.17.6 check app && uvx ruff@0.17.6 format --check app
+      - name: Unit tests with coverage gate
+        working-directory: app
+        run: uv run --no-project --with-requirements requirements.txt --with-requirements requirements-dev.txt pytest -q -m "not integration" --cov --cov-report=term --cov-fail-under=80
+      - name: SAST (bandit)
+        run: uvx --from 'bandit[toml]==1.9.4' bandit -q -r app/shortlink --severity-level medium
+      - name: Dependency CVEs (pip-audit)
+        run: |
+          uv pip compile --quiet --no-header app/requirements.txt -o locked.txt
+          uvx pip-audit==2.10.1 --strict --disable-pip --no-deps -r locked.txt
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+      - name: IaC scan (trivy config)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          skip-dirs: app,evidence,report
+
+  integration:
+    needs: quality
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: {POSTGRES_PASSWORD: ci-only, POSTGRES_DB: shortlink}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Integration tests against real PostgreSQL
+        working-directory: app
+        env: {PGHOST: localhost, PGPORT: "5432", PGUSER: postgres, PGPASSWORD: ci-only, PGDATABASE: shortlink}
+        run: uv run --no-project --with-requirements requirements.txt --with-requirements requirements-dev.txt pytest -q -m integration
+
+  image:
+    needs: integration
+    runs-on: ubuntu-24.04
+    permissions: {contents: read, packages: write}
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "tag=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Build image
+        run: docker build --build-arg APP_VERSION=${{ steps.meta.outputs.tag }} -t $IMAGE:${{ steps.meta.outputs.tag }} .
+      - name: Image scan (trivy) - HIGH/CRITICAL with a fix blocks the release
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Push image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker push $IMAGE:${{ steps.meta.outputs.tag }}
+
+  deploy:
+    needs: image
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, orbstack]   # a runner that can reach the cluster and Prometheus
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blue-green deploy with analysis and automatic rollback
+        run: python3 scripts/bluegreen.py --image $IMAGE:${{ needs.image.outputs.tag }} --version ${{ needs.image.outputs.tag }}
