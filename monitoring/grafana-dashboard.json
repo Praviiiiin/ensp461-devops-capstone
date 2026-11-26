@@ -251,6 +251,21 @@
         }
        }
       ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "db"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
      }
     ]
    },
@@ -324,6 +339,21 @@
         "value": {
          "mode": "fixed",
          "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "db"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
         }
        }
       ]
@@ -403,6 +433,21 @@
         }
        }
       ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "db"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
      }
     ]
    },
@@ -419,7 +464,7 @@
   {
    "id": 7,
    "type": "timeseries",
-   "title": "Container restarts",
+   "title": "Container restarts by colour",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -437,8 +482,8 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (pod) (kube_pod_container_status_restarts_total{job=\"kube-state-metrics\", namespace=\"pv-shortlink\", pod!~\".*backup.*|.*restore.*\"})",
-     "legendFormat": "{{pod}}"
+     "expr": "sum by (colour) (label_replace(kube_pod_container_status_restarts_total{job=\"kube-state-metrics\", namespace=\"pv-shortlink\"}, \"colour\", \"$1\", \"pod\", \"shortlink-(blue|green|db).*\"))",
+     "legendFormat": "{{colour}}"
     }
    ],
    "fieldConfig": {
@@ -476,6 +521,21 @@
         "value": {
          "mode": "fixed",
          "fixedColor": "green"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "db"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
         }
        }
       ]
@@ -495,7 +555,7 @@
   {
    "id": 8,
    "type": "timeseries",
-   "title": "CPU by pod (cores)",
+   "title": "CPU by colour (cores)",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -513,8 +573,8 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"pv-shortlink\", container!=\"\"}[1m]))",
-     "legendFormat": "{{pod}}"
+     "expr": "sum by (colour) (label_replace(rate(container_cpu_usage_seconds_total{namespace=\"pv-shortlink\", container!=\"\"}[1m]), \"colour\", \"$1\", \"pod\", \"shortlink-(blue|green|db).*\"))",
+     "legendFormat": "{{colour}}"
     }
    ],
    "fieldConfig": {
@@ -555,6 +615,21 @@
         }
        }
       ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "db"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
      }
     ]
    },
@@ -571,7 +646,7 @@
   {
    "id": 9,
    "type": "timeseries",
-   "title": "Memory working set by pod",
+   "title": "Memory working set by colour",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -589,8 +664,8 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"pv-shortlink\", container!=\"\"})",
-     "legendFormat": "{{pod}}"
+     "expr": "sum by (colour) (label_replace(container_memory_working_set_bytes{namespace=\"pv-shortlink\", container!=\"\"}, \"colour\", \"$1\", \"pod\", \"shortlink-(blue|green|db).*\"))",
+     "legendFormat": "{{colour}}"
     }
    ],
    "fieldConfig": {
@@ -631,6 +706,21 @@
         }
        }
       ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "db"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "purple"
+        }
+       }
+      ]
      }
     ]
    },
@@ -665,13 +755,16 @@
       "type": "loki",
       "uid": "loki"
      },
-     "expr": "{namespace=\"pv-shortlink\", app=\"shortlink\"} | json | status >= 500"
+     "expr": "{namespace=\"pv-shortlink\", app=\"shortlink\"} | json | status >= 500 | line_format \"{{.ts}}  {{.colour}} {{.version}}  {{.method}} {{.path}}  status={{.status}}  {{.duration_ms}} ms\""
     }
    ],
    "options": {
     "showTime": true,
     "wrapLogMessage": true,
-    "sortOrder": "Descending"
+    "sortOrder": "Descending",
+    "prettifyLogMessage": false,
+    "enableLogDetails": false,
+    "dedupStrategy": "none"
    }
   }
  ]
