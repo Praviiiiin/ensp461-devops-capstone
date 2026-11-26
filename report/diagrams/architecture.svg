@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 495" width="720" height="495" font-family="Helvetica, Arial, sans-serif" font-size="11">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="500" fill="#fff"/>
+
+  <!-- delivery column -->
+  <text x="14" y="22" font-size="13" font-weight="bold">Delivery (macOS host)</text>
+  <rect x="14" y="34" width="170" height="40" rx="4" fill="#f4f4f4" stroke="#555"/>
+  <text x="99" y="51" text-anchor="middle" font-weight="bold">Users / probe.py</text>
+  <text x="99" y="65" text-anchor="middle">http://localhost:18080</text>
+
+  <rect x="14" y="92" width="170" height="40" rx="4" fill="#f4f4f4" stroke="#555"/>
+  <text x="99" y="109" text-anchor="middle" font-weight="bold">Git repository</text>
+  <text x="99" y="123" text-anchor="middle">app, k8s, infra, monitoring</text>
+
+  <rect x="14" y="150" width="170" height="150" rx="4" fill="#f4f4f4" stroke="#555"/>
+  <text x="99" y="167" text-anchor="middle" font-weight="bold">CI/CD gates</text>
+  <text x="99" y="180" text-anchor="middle" fill="#555">pipeline.sh = ci-cd.yml</text>
+  <text x="24" y="198">1 ruff lint</text>
+  <text x="24" y="212">2 pytest, coverage &gt;= 80%</text>
+  <text x="24" y="226">3 bandit SAST</text>
+  <text x="24" y="240">4 pip-audit CVEs</text>
+  <text x="24" y="254">5 gitleaks secrets</text>
+  <text x="24" y="268">6 build + Trivy image</text>
+  <text x="24" y="282">7 Trivy IaC config scan</text>
+  <text x="24" y="296">8 integration on PostgreSQL</text>
+
+  <rect x="14" y="318" width="170" height="44" rx="4" fill="#e3eefa" stroke="#2f6fb0"/>
+  <text x="99" y="336" text-anchor="middle" font-weight="bold">bluegreen.py</text>
+  <text x="99" y="351" text-anchor="middle">deploy, verify, switch, bake</text>
+
+  <rect x="14" y="380" width="170" height="44" rx="4" fill="#f4f4f4" stroke="#555"/>
+  <text x="99" y="398" text-anchor="middle" font-weight="bold">OpenTofu</text>
+  <text x="99" y="413" text-anchor="middle">namespaces, secrets, Helm</text>
+
+  <line x1="99" y1="132" x2="99" y2="148" stroke="#444" marker-end="url(#a)"/>
+  <line x1="99" y1="300" x2="99" y2="316" stroke="#444" marker-end="url(#a)"/>
+
+  <!-- cluster -->
+  <rect x="204" y="10" width="506" height="480" rx="6" fill="none" stroke="#333" stroke-dasharray="5 3"/>
+  <text x="216" y="28" font-size="13" font-weight="bold">OrbStack Kubernetes v1.36 (single node, shared)</text>
+
+  <!-- app namespace -->
+  <rect x="216" y="40" width="482" height="250" rx="4" fill="#fafafa" stroke="#777"/>
+  <text x="226" y="57" font-weight="bold">namespace pv-shortlink</text>
+  <text x="688" y="57" text-anchor="end" fill="#555">PSA restricted, quota, LimitRange, default-deny NetworkPolicy</text>
+
+  <rect x="228" y="68" width="140" height="38" rx="4" fill="#fff" stroke="#2f6fb0"/>
+  <text x="298" y="84" text-anchor="middle" font-weight="bold">Service shortlink</text>
+  <text x="298" y="98" text-anchor="middle">live, LB :18080</text>
+  <rect x="546" y="68" width="140" height="38" rx="4" fill="#fff" stroke="#2f6fb0"/>
+  <text x="616" y="84" text-anchor="middle" font-weight="bold">shortlink-preview</text>
+  <text x="616" y="98" text-anchor="middle">idle colour, LB :18081</text>
+
+  <rect x="228" y="128" width="200" height="54" rx="4" fill="#e3eefa" stroke="#2f6fb0"/>
+  <text x="328" y="145" text-anchor="middle" font-weight="bold">Deployment shortlink-blue</text>
+  <text x="328" y="160" text-anchor="middle">Flask + gunicorn, non-root, RO fs</text>
+  <text x="328" y="174" text-anchor="middle">HPA 2-5, PDB minAvailable 1</text>
+  <rect x="486" y="128" width="200" height="54" rx="4" fill="#e6f4ea" stroke="#3b8a4f"/>
+  <text x="586" y="145" text-anchor="middle" font-weight="bold">Deployment shortlink-green</text>
+  <text x="586" y="160" text-anchor="middle">same spec, other colour</text>
+  <text x="586" y="174" text-anchor="middle">HPA 2-5, PDB minAvailable 1</text>
+
+  <line x1="298" y1="106" x2="320" y2="126" stroke="#444" marker-end="url(#a)"/>
+  <text x="316" y="118" fill="#555">selector colour=live</text>
+  <line x1="616" y1="106" x2="596" y2="126" stroke="#444" marker-end="url(#a)"/>
+
+  <rect x="228" y="210" width="230" height="66" rx="4" fill="#fff" stroke="#555"/>
+  <text x="343" y="227" text-anchor="middle" font-weight="bold">StatefulSet shortlink-db</text>
+  <text x="343" y="242" text-anchor="middle">PostgreSQL 17 + postgres-exporter</text>
+  <text x="343" y="257" text-anchor="middle">PVC data 1Gi (local-path)</text>
+  <text x="343" y="270" text-anchor="middle" fill="#555">Secret from random_password</text>
+  <rect x="486" y="210" width="200" height="66" rx="4" fill="#fff" stroke="#555"/>
+  <text x="586" y="227" text-anchor="middle" font-weight="bold">CronJob db-backup (15 min)</text>
+  <text x="586" y="242" text-anchor="middle">pg_dump -Fc + TOC verify</text>
+  <text x="586" y="257" text-anchor="middle">PVC shortlink-backups</text>
+  <text x="586" y="270" text-anchor="middle" fill="#555">restore.sh Job, keep 5</text>
+
+  <line x1="328" y1="182" x2="338" y2="208" stroke="#444" marker-end="url(#a)"/>
+  <line x1="560" y1="182" x2="420" y2="208" stroke="#444" marker-end="url(#a)"/>
+  <text x="572" y="200" fill="#555">to db: 5432 only</text>
+  <line x1="486" y1="243" x2="460" y2="243" stroke="#444" marker-end="url(#a)"/>
+
+  <!-- monitoring namespace -->
+  <rect x="216" y="304" width="482" height="176" rx="4" fill="#fafafa" stroke="#777"/>
+  <text x="226" y="321" font-weight="bold">namespace pv-monitoring</text>
+  <text x="688" y="321" text-anchor="end" fill="#555">Helm releases created by OpenTofu</text>
+
+  <rect x="228" y="332" width="140" height="50" rx="4" fill="#fff" stroke="#555"/>
+  <text x="298" y="350" text-anchor="middle" font-weight="bold">Alertmanager</text>
+  <text x="298" y="364" text-anchor="middle">LB :19093</text>
+  <text x="298" y="377" text-anchor="middle">webhook to alert-sink</text>
+  <rect x="388" y="332" width="140" height="50" rx="4" fill="#fff" stroke="#555"/>
+  <text x="458" y="350" text-anchor="middle" font-weight="bold">Prometheus</text>
+  <text x="458" y="364" text-anchor="middle">5 alert rules, 3 d TSDB</text>
+  <text x="458" y="377" text-anchor="middle">LB :19090</text>
+  <rect x="548" y="332" width="138" height="50" rx="4" fill="#fff" stroke="#555"/>
+  <text x="617" y="350" text-anchor="middle" font-weight="bold">Grafana</text>
+  <text x="617" y="364" text-anchor="middle">provisioned dashboard</text>
+  <text x="617" y="377" text-anchor="middle">LB :13000</text>
+
+  <rect x="228" y="408" width="140" height="50" rx="4" fill="#fff" stroke="#555"/>
+  <text x="298" y="426" text-anchor="middle" font-weight="bold">kube-state-metrics</text>
+  <text x="298" y="440" text-anchor="middle">+ cAdvisor via API</text>
+  <text x="298" y="453" text-anchor="middle">pv-* namespaces only</text>
+  <rect x="388" y="408" width="140" height="50" rx="4" fill="#fff" stroke="#555"/>
+  <text x="458" y="426" text-anchor="middle" font-weight="bold">Fluent Bit DaemonSet</text>
+  <text x="458" y="440" text-anchor="middle">tails container logs</text>
+  <text x="458" y="453" text-anchor="middle">adds k8s metadata</text>
+  <rect x="548" y="408" width="138" height="50" rx="4" fill="#fff" stroke="#555"/>
+  <text x="617" y="426" text-anchor="middle" font-weight="bold">Loki (single binary)</text>
+  <text x="617" y="440" text-anchor="middle">labels: app, colour</text>
+  <text x="617" y="453" text-anchor="middle">72 h retention</text>
+
+  <line x1="388" y1="357" x2="370" y2="357" stroke="#444" marker-end="url(#a)"/>
+  <line x1="528" y1="357" x2="546" y2="357" stroke="#444" marker-end="url(#a)"/>
+  <line x1="528" y1="433" x2="546" y2="433" stroke="#444" marker-end="url(#a)"/>
+  <line x1="617" y1="408" x2="617" y2="384" stroke="#444" marker-end="url(#a)"/>
+  <line x1="340" y1="408" x2="400" y2="384" stroke="#444" marker-end="url(#a)"/>
+  <line x1="458" y1="332" x2="458" y2="292" stroke="#2f6fb0" stroke-dasharray="3 2" marker-end="url(#a)"/>
+  <text x="464" y="300" fill="#2f6fb0">scrape /metrics (5s)</text>
+
+  <!-- host to cluster arrows -->
+  <path d="M184 54 H196 V87 H226" fill="none" stroke="#444" marker-end="url(#a)"/>
+  <path d="M184 330 H194 V160 H226" fill="none" stroke="#2f6fb0" marker-end="url(#a)"/>
+  <path d="M184 350 H200 V298 H420 V330" fill="none" stroke="#2f6fb0" stroke-dasharray="3 2" marker-end="url(#a)"/>
+  <path d="M184 402 H214" fill="none" stroke="#444" marker-end="url(#a)"/>
+</svg>
