@@ -33,15 +33,18 @@ def client():
     return create_app(FakeStore(), 0, 0, 0).test_client()
 
 
-@pytest.mark.parametrize("url,ok", [
-    ("https://example.com/a?b=c", True),
-    ("http://krmu.edu.in", True),
-    ("ftp://example.com", False),
-    ("example.com", False),
-    ("javascript:alert(1)", False),
-    (None, False),
-    ("https://x.io/" + "a" * 2100, False),
-])
+@pytest.mark.parametrize(
+    "url,ok",
+    [
+        ("https://example.com/a?b=c", True),
+        ("http://krmu.edu.in", True),
+        ("ftp://example.com", False),
+        ("example.com", False),
+        ("javascript:alert(1)", False),
+        (None, False),
+        ("https://x.io/" + "a" * 2100, False),
+    ],
+)
 def test_valid_url(url, ok):
     assert valid_url(url) is ok
 

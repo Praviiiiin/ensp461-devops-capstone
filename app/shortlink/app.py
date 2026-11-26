@@ -76,7 +76,7 @@ def create_app(store=None, fault_error_rate=None, fault_latency_ms=None, fault_a
             return None
         if latency_ms:
             time.sleep(latency_ms / 1000)
-        if error_rate and random.random() < error_rate:  # nosec B311 - fault injection, not crypto
+        if error_rate and random.random() < error_rate:  # noqa: S311  # nosec B311 - fault injection only
             return jsonify(error="injected fault"), 500
         return None
 
@@ -87,17 +87,21 @@ def create_app(store=None, fault_error_rate=None, fault_latency_ms=None, fault_a
         REQUESTS.labels(request.method, route, str(resp.status_code), VERSION, COLOUR).inc()
         LATENCY.labels(route, VERSION, COLOUR).observe(elapsed)
         if request.path not in PROBE_PATHS:
-            log.info(json.dumps({
-                "ts": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()),
-                "level": "error" if resp.status_code >= 500 else "info",
-                "method": request.method,
-                "path": request.path,
-                "route": route,
-                "status": resp.status_code,
-                "duration_ms": round(elapsed * 1000, 2),
-                "version": VERSION,
-                "colour": COLOUR,
-            }))
+            log.info(
+                json.dumps(
+                    {
+                        "ts": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()),
+                        "level": "error" if resp.status_code >= 500 else "info",
+                        "method": request.method,
+                        "path": request.path,
+                        "route": route,
+                        "status": resp.status_code,
+                        "duration_ms": round(elapsed * 1000, 2),
+                        "version": VERSION,
+                        "colour": COLOUR,
+                    }
+                )
+            )
         return resp
 
     @app.post("/api/links")
