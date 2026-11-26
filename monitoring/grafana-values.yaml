@@ -55,3 +55,12 @@ dashboardProviders:
         disableDeletion: true
         options:
           path: /var/lib/grafana/dashboards/shortlink
+# Trivy KSV-0014: read-only root filesystem; Grafana writes only to its PVC and /tmp.
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: {drop: [ALL]}
+  seccompProfile: {type: RuntimeDefault}
+extraEmptyDirMounts:
+  - name: tmp
+    mountPath: /tmp

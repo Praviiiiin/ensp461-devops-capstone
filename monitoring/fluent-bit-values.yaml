@@ -30,3 +30,13 @@ config:
         Remove_Keys kubernetes, stream, _p
         Line_Format json
         Auto_Kubernetes_Labels Off
+# Trivy KSV-0014/0118: explicit hardened context. It stays uid 0 only to read the
+# root-owned container log files; it cannot write its root filesystem or escalate.
+securityContext:
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities: {drop: [ALL]}
+podSecurityContext:
+  seccompProfile: {type: RuntimeDefault}
+testFramework:
+  enabled: false

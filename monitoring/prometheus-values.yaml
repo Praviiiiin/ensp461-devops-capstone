@@ -54,6 +54,8 @@ kube-state-metrics:
     limits: {memory: 128Mi}
   # only watch the namespaces this project owns
   namespaces: "pv-shortlink,pv-monitoring"
+  # Trivy KSV-0041: no "secrets" collector, so the ClusterRole cannot read Secrets
+  collectors: [cronjobs, deployments, horizontalpodautoscalers, jobs, namespaces, nodes, persistentvolumeclaims, pods, replicasets, services, statefulsets]
 prometheus-node-exporter:
   enabled: false
 prometheus-pushgateway:
@@ -62,6 +64,10 @@ configmapReload:
   prometheus:
     resources:
       requests: {cpu: 5m, memory: 16Mi}
+    containerSecurityContext:  # Trivy KSV-0014
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities: {drop: [ALL]}
 # Replace the chart's cluster-wide scrape jobs: the cluster is shared, so only this
 # project's namespaces are scraped. (chart 30.x builds scrape_configs from this map)
 scrapeConfigs:

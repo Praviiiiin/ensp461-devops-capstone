@@ -35,3 +35,7 @@ resultsCache: {enabled: false}
 lokiCanary: {enabled: false}
 test: {enabled: false}
 minio: {enabled: false}
+# Trivy KSV-0041: the rules sidecar needs a ClusterRole that reads Secrets; no rules are loaded from ConfigMaps here.
+sidecar:
+  rules:
+    enabled: false
