@@ -114,12 +114,8 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "red",
+        "color": "blue",
         "value": null
-       },
-       {
-        "color": "green",
-        "value": 1
        }
       ]
      }
@@ -170,11 +166,11 @@
       "mode": "absolute",
       "steps": [
        {
-        "color": "red",
+        "color": "green",
         "value": null
        },
        {
-        "color": "green",
+        "color": "red",
         "value": 1
        }
       ]
@@ -289,7 +285,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (colour, version) (rate(shortlink_http_requests_total{status=~\"5..\",route!~\"/healthz|/readyz|/metrics\"}[30s])) / sum by (colour, version) (rate(shortlink_http_requests_total{route!~\"/healthz|/readyz|/metrics\"}[30s]))",
+     "expr": "(sum by (colour, version) (rate(shortlink_http_requests_total{status=~\"5..\",route!~\"/healthz|/readyz|/metrics\"}[30s])) or 0 * sum by (colour, version) (rate(shortlink_http_requests_total{route!~\"/healthz|/readyz|/metrics\"}[30s]))) / sum by (colour, version) (rate(shortlink_http_requests_total{route!~\"/healthz|/readyz|/metrics\"}[30s]))",
      "legendFormat": "{{colour}} {{version}}"
     }
    ],
@@ -441,7 +437,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (pod) (kube_pod_container_status_restarts_total{job=\"kube-state-metrics\", namespace=\"pv-shortlink\"})",
+     "expr": "sum by (pod) (kube_pod_container_status_restarts_total{job=\"kube-state-metrics\", namespace=\"pv-shortlink\", pod!~\".*backup.*|.*restore.*\"})",
      "legendFormat": "{{pod}}"
     }
    ],
@@ -517,7 +513,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"pv-shortlink\", container!=\"\", container!=\"POD\"}[1m]))",
+     "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"pv-shortlink\", container!=\"\"}[1m]))",
      "legendFormat": "{{pod}}"
     }
    ],
@@ -593,7 +589,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"pv-shortlink\", container!=\"\", container!=\"POD\"})",
+     "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"pv-shortlink\", container!=\"\"})",
      "legendFormat": "{{pod}}"
     }
    ],
