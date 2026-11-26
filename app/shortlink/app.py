@@ -76,7 +76,7 @@ def create_app(store=None, fault_error_rate=None, fault_latency_ms=None, fault_a
             return None
         if latency_ms:
             time.sleep(latency_ms / 1000)
-        if error_rate and random.random() < error_rate:  # noqa: S311  # nosec B311 - fault injection only
+        if error_rate and random.random() < error_rate:  # noqa: S311  # nosec B311
             return jsonify(error="injected fault"), 500
         return None
 
