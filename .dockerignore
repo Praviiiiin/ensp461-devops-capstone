@@ -1,0 +1,4 @@
+*
+!app/requirements.txt
+!app/shortlink/
+**/__pycache__
