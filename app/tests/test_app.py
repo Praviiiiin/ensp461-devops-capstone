@@ -101,3 +101,15 @@ def test_fault_injection_spares_probes():
 def test_fault_is_dormant_before_delay():
     c = create_app(FakeStore(), fault_error_rate=1.0, fault_latency_ms=0, fault_after_s=3600).test_client()
     assert c.post("/api/links", json={"url": "https://a.io"}).status_code == 201
+
+
+def test_custom_alias(client):
+    r = client.post("/api/links", json={"url": "https://krmu.edu.in", "alias": "krmu-home"})
+    assert r.status_code == 201 and r.get_json()["code"] == "krmu-home"
+    assert client.get("/krmu-home").headers["Location"] == "https://krmu.edu.in"
+    assert client.post("/api/links", json={"url": "https://a.io", "alias": "krmu-home"}).status_code == 409
+
+
+@pytest.mark.parametrize("alias", ["ab", "x" * 17, "has space", "metrics", 42, "../etc"])
+def test_bad_alias_rejected(client, alias):
+    assert client.post("/api/links", json={"url": "https://a.io", "alias": alias}).status_code == 400

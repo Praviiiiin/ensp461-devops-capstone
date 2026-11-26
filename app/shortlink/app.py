@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import random
+import re
 import secrets
 import string
 import sys
@@ -21,6 +22,8 @@ ALPHABET = string.ascii_letters + string.digits
 CODE_LEN = 7
 MAX_URL_LEN = 2048
 PROBE_PATHS = {"/healthz", "/readyz", "/metrics"}
+ALIAS_RE = re.compile(r"[A-Za-z0-9_-]{3,16}")
+RESERVED = {"api", "healthz", "readyz", "metrics"}
 
 REQUESTS = Counter(
     "shortlink_http_requests_total",
@@ -110,6 +113,16 @@ def create_app(store=None, fault_error_rate=None, fault_latency_ms=None, fault_a
         url = body.get("url")
         if not valid_url(url):
             return jsonify(error="url must be an absolute http(s) URL up to 2048 characters"), 400
+        alias = body.get("alias")
+        if alias is not None:
+            if not isinstance(alias, str) or not ALIAS_RE.fullmatch(alias) or alias in RESERVED:
+                return jsonify(error="alias must be 3-16 characters of A-Z a-z 0-9 _ -"), 400
+            try:
+                store.create(alias, url)
+            except CodeTaken:
+                return jsonify(error="alias already taken"), 409
+            LINKS_CREATED.labels(VERSION, COLOUR).inc()
+            return jsonify(code=alias, url=url, short_url=f"{request.host_url}{alias}"), 201
         for _ in range(5):
             code = new_code()
             try:
