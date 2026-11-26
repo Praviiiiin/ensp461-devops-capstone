@@ -1,0 +1,69 @@
+
+# 2026-11-26 14:29:35 IST
+$ kubectl -n pv-shortlink get deploy,sts,svc,hpa,pdb,cronjob,pvc,networkpolicy -o wide | cut -c1-150; echo; kubectl -n pv-monitoring get pods,svc | cut -c1-130; echo; helm list -n pv-monitoring; echo; kubectl -n pv-shortlink get resourcequota pv-shortlink-quota; kubectl get ns pv-shortlink --show-labels
+NAME                              READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES            SELECTOR
+deployment.apps/shortlink-blue    0/0     0            0           81m   shortlink    shortlink:1.0.0   app=shortlink,colour=blue
+deployment.apps/shortlink-green   2/2     2            2           81m   shortlink    shortlink:1.1.0   app=shortlink,colour=green
+
+NAME                            READY   AGE   CONTAINERS          IMAGES
+statefulset.apps/shortlink-db   1/1     81m   postgres,exporter   postgres:17-alpine,quay.io/prometheuscommunity/postgres-exporter:v0.18.1
+
+NAME                        TYPE           CLUSTER-IP        EXTERNAL-IP     PORT(S)           AGE   SELECTOR
+service/shortlink           LoadBalancer   192.168.194.252   192.168.139.2   18080:31365/TCP   81m   app=shortlink,colour=green
+service/shortlink-db        ClusterIP      None              <none>          5432/TCP          81m   app=shortlink-db
+service/shortlink-preview   LoadBalancer   192.168.194.205   192.168.139.2   18081:31012/TCP   81m   app=shortlink,colour=blue
+
+NAME                                                  REFERENCE                    TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/shortlink-blue    Deployment/shortlink-blue    cpu: <unknown>/60%   2         5         0          81m
+horizontalpodautoscaler.autoscaling/shortlink-green   Deployment/shortlink-green   cpu: 8%/60%          2         5         2          81m
+
+NAME                                         MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/shortlink-blue    1               N/A               0                     81m
+poddisruptionbudget.policy/shortlink-green   1               N/A               1                     81m
+
+NAME                                SCHEDULE       TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE   CONTAINERS   IMAGES               SELECTOR
+cronjob.batch/shortlink-db-backup   */15 * * * *   <none>     False     0        14m             81m   pg-dump      postgres:17-alpine   <none>
+
+NAME                                        STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBU
+persistentvolumeclaim/data-shortlink-db-0   Bound    pvc-0552294c-0a50-4313-ae44-3d90114be3c9   1Gi        RWO            local-path     <unset>      
+persistentvolumeclaim/shortlink-backups     Bound    pvc-9824ac11-213f-43a4-ab9a-773791eb5166   1Gi        RWO            local-path     <unset>      
+
+NAME                                               POD-SELECTOR       AGE
+networkpolicy.networking.k8s.io/allow-dns-egress   <none>             81m
+networkpolicy.networking.k8s.io/db-clients         db-client=true     81m
+networkpolicy.networking.k8s.io/default-deny-all   <none>             81m
+networkpolicy.networking.k8s.io/shortlink-app      app=shortlink      81m
+networkpolicy.networking.k8s.io/shortlink-db       app=shortlink-db   81m
+
+NAME                                                   READY   STATUS    RESTARTS      AGE
+pod/pv-alert-sink-76bc98c77b-xglmf                     1/1     Running   1 (46m ago)   84m
+pod/pv-fluent-bit-hqpkn                                1/1     Running   0             24m
+pod/pv-grafana-5769d7cc84-fxbsc                        1/1     Running   0             14m
+pod/pv-loki-0                                          1/1     Running   0             25m
+pod/pv-prometheus-alertmanager-0                       2/2     Running   3 (46m ago)   58m
+pod/pv-prometheus-kube-state-metrics-54575c946-vhzhp   1/1     Running   0             25m
+pod/pv-prometheus-server-7dbd565ddd-b5w4x              2/2     Running   0             25m
+
+NAME                                          TYPE           CLUSTER-IP        EXTERNAL-IP     PORT(S)             AGE
+service/loki-headless                         ClusterIP      None              <none>          3100/TCP            84m
+service/pv-alert-sink                         ClusterIP      192.168.194.153   <none>          8080/TCP            84m
+service/pv-fluent-bit                         ClusterIP      192.168.194.174   <none>          2020/TCP            82m
+service/pv-grafana                            LoadBalancer   192.168.194.236   192.168.139.2   13000:31981/TCP     54m
+service/pv-loki                               ClusterIP      192.168.194.225   <none>          3100/TCP,9095/TCP   84m
+service/pv-loki-memberlist                    ClusterIP      None              <none>          7946/TCP            84m
+service/pv-prometheus-alertmanager            LoadBalancer   192.168.194.158   192.168.139.2   19093:30435/TCP     58m
+service/pv-prometheus-alertmanager-headless   ClusterIP      None              <none>          19093/TCP           58m
+service/pv-prometheus-kube-state-metrics      ClusterIP      192.168.194.244   <none>          8080/TCP            58m
+service/pv-prometheus-server                  LoadBalancer   192.168.194.230   192.168.139.2   19090:31999/TCP     58m
+
+NAME         	NAMESPACE    	REVISION	UPDATED                             	STATUS  	CHART            	APP VERSION
+pv-fluent-bit	pv-monitoring	3       	2026-11-26 14:04:41.445886 +0530 IST	deployed	fluent-bit-0.58.3	5.1.3      
+pv-grafana   	pv-monitoring	7       	2026-11-26 14:14:45.482896 +0530 IST	deployed	grafana-10.5.15  	12.3.1     
+pv-loki      	pv-monitoring	3       	2026-11-26 14:03:52.541651 +0530 IST	deployed	loki-7.7.0       	3.6.20     
+pv-prometheus	pv-monitoring	8       	2026-11-26 14:03:52.526706 +0530 IST	deployed	prometheus-30.0.1	v3.16.0    
+
+NAME                 REQUEST                                                                                                                                             LIMIT                                           AGE
+pv-shortlink-quota   persistentvolumeclaims: 2/4, pods: 3/25, requests.cpu: 210m/2, requests.memory: 288Mi/2Gi, requests.storage: 2Gi/6Gi, services.loadbalancers: 2/2   limits.cpu: 2200m/6, limits.memory: 960Mi/4Gi   84m
+NAME           STATUS   AGE   LABELS
+pv-shortlink   Active   84m   app.kubernetes.io/part-of=shortlink-platform,kubernetes.io/metadata.name=pv-shortlink,owner=pv,pod-security.kubernetes.io/enforce=restricted,pod-security.kubernetes.io/warn=restricted
+[exit 0]

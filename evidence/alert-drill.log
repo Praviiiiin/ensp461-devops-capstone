@@ -1,0 +1,56 @@
+
+# 2026-11-26 14:23:45 IST
+$ scripts/alert-drill.sh
+[14:24:00] scale shortlink-db to 0 (simulated database outage)
+statefulset.apps/shortlink-db scaled
+[14:24:25] alerts:
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-zhj87 pending
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-djc5t pending
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-54vv2 pending
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-jwdnv pending
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-qdf4w pending
+    ShortLinkDatabaseDown  pending
+[14:24:50] alerts:
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-54vv2 pending
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-jwdnv pending
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-qdf4w pending
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-zhj87 pending
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-djc5t pending
+    ShortLinkDatabaseDown  firing
+[14:25:15] alerts:
+    ShortLinkHighErrorRate  pending
+    ShortLinkHighLatency  pending
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-zhj87 firing
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-djc5t firing
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-54vv2 firing
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-jwdnv firing
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-qdf4w firing
+    ShortLinkDatabaseDown  firing
+[14:25:40] alerts:
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-54vv2 firing
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-jwdnv firing
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-qdf4w firing
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-zhj87 firing
+    ShortLinkPodsNotReady shortlink-green-7486b5dc54-djc5t firing
+    ShortLinkDatabaseDown  firing
+saved evidence/screenshots/prometheus-alerts-db-outage.png
+saved evidence/screenshots/alertmanager-db-outage.png
+[14:25:49] scale shortlink-db back to 1
+statefulset.apps/shortlink-db scaled
+[recovery] first ready response 9.2 s after the database was started
+probe http://localhost:18080 240s: requests=44476 ok=20395 5xx=16 conn_errors=24065 other=0 slow(>0.5s)=18 availability=45.856% seconds_with_errors=115
+[14:27:45] alerts after recovery:
+-- notifications received by the webhook (alert-sink)
+{"receiver": "alert-sink", "status": "firing", "alertname": "ShortLinkDatabaseDown", "labels": {"alertname": "ShortLinkDatabaseDown", "namespace": "pv-shortlink", "severity": "critical"}, "summary": "PostgreSQL exporter 
+{"receiver": "alert-sink", "status": "firing", "alertname": "ShortLinkPodsNotReady", "labels": {"alertname": "ShortLinkPodsNotReady", "namespace": "pv-shortlink", "pod": "shortlink-green-7486b5dc54-54vv2", "severity": "w
+{"receiver": "alert-sink", "status": "firing", "alertname": "ShortLinkPodsNotReady", "labels": {"alertname": "ShortLinkPodsNotReady", "namespace": "pv-shortlink", "pod": "shortlink-green-7486b5dc54-djc5t", "severity": "w
+{"receiver": "alert-sink", "status": "firing", "alertname": "ShortLinkPodsNotReady", "labels": {"alertname": "ShortLinkPodsNotReady", "namespace": "pv-shortlink", "pod": "shortlink-green-7486b5dc54-jwdnv", "severity": "w
+{"receiver": "alert-sink", "status": "firing", "alertname": "ShortLinkPodsNotReady", "labels": {"alertname": "ShortLinkPodsNotReady", "namespace": "pv-shortlink", "pod": "shortlink-green-7486b5dc54-qdf4w", "severity": "w
+{"receiver": "alert-sink", "status": "firing", "alertname": "ShortLinkPodsNotReady", "labels": {"alertname": "ShortLinkPodsNotReady", "namespace": "pv-shortlink", "pod": "shortlink-green-7486b5dc54-zhj87", "severity": "w
+{"receiver": "alert-sink", "status": "resolved", "alertname": "ShortLinkPodsNotReady", "labels": {"alertname": "ShortLinkPodsNotReady", "namespace": "pv-shortlink", "pod": "shortlink-green-7486b5dc54-54vv2", "severity": 
+{"receiver": "alert-sink", "status": "resolved", "alertname": "ShortLinkPodsNotReady", "labels": {"alertname": "ShortLinkPodsNotReady", "namespace": "pv-shortlink", "pod": "shortlink-green-7486b5dc54-djc5t", "severity": 
+{"receiver": "alert-sink", "status": "resolved", "alertname": "ShortLinkPodsNotReady", "labels": {"alertname": "ShortLinkPodsNotReady", "namespace": "pv-shortlink", "pod": "shortlink-green-7486b5dc54-jwdnv", "severity": 
+{"receiver": "alert-sink", "status": "resolved", "alertname": "ShortLinkPodsNotReady", "labels": {"alertname": "ShortLinkPodsNotReady", "namespace": "pv-shortlink", "pod": "shortlink-green-7486b5dc54-qdf4w", "severity": 
+{"receiver": "alert-sink", "status": "resolved", "alertname": "ShortLinkPodsNotReady", "labels": {"alertname": "ShortLinkPodsNotReady", "namespace": "pv-shortlink", "pod": "shortlink-green-7486b5dc54-zhj87", "severity": 
+{"receiver": "alert-sink", "status": "resolved", "alertname": "ShortLinkDatabaseDown", "labels": {"alertname": "ShortLinkDatabaseDown", "namespace": "pv-shortlink", "severity": "critical"}, "summary": "PostgreSQL exporte
+[exit 0]

@@ -1,0 +1,8 @@
+
+# 2026-11-26 13:06:45 IST
+$ docker build -q --build-arg APP_VERSION=1.0.0 -t shortlink:1.0.0 . && docker image ls shortlink:1.0.0 && docker run --rm --entrypoint id shortlink:1.0.0
+sha256:9c1fb7dd7ac1085314fbb80813c3adf607632f3d7f7e4384c7c4ea6f75a2aaa4
+IMAGE             ID             DISK USAGE   CONTENT SIZE   EXTRA
+shortlink:1.0.0   9c1fb7dd7ac1        171MB             0B        
+uid=10001(app) gid=10001(app) groups=10001(app)
+[exit 0]

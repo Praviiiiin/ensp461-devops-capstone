@@ -1,0 +1,13 @@
+
+# 2026-11-26 14:02:31 IST
+$ scripts/logql.sh 'sum by (version, colour, status) (count_over_time({namespace="pv-shortlink", app="shortlink"} | json | status >= 500 [20m]))' 20m 1000; scripts/logql.sh '{namespace="pv-shortlink", app="shortlink", colour="green"} | json | status >= 500 | line_format "{{.ts}} {{.method}} {{.path}} status={{.status}} version={{.version}} {{.duration_ms}}ms"' 20m 4
+{'colour': 'green', 'status': '500', 'version': '1.1.0-rc1'} total = 501
+green shortlink
+   2026-11-26T08:29:22 GET /G05elH4 status=500 version=1.1.0-rc1 62.18ms
+green shortlink
+   2026-11-26T08:29:21 GET /G05elH4 status=500 version=1.1.0-rc1 0.23ms
+green shortlink
+   2026-11-26T08:29:21 GET /G05elH4 status=500 version=1.1.0-rc1 0.11ms
+green shortlink
+   2026-11-26T08:29:21 GET /G05elH4 status=500 version=1.1.0-rc1 0.09ms
+[exit 0]

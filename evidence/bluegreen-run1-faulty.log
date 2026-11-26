@@ -1,0 +1,19 @@
+
+# 2026-11-26 13:56:56 IST
+$ uv run --no-project --quiet scripts/bluegreen.py --image shortlink:1.1.0 --version 1.1.0-rc1 --fault-error-rate 0.3 --fault-after-seconds 120 --bake-seconds 180
+[13:56:56 +    0s] live=blue idle=green release=1.1.0-rc1 image=shortlink:1.1.0
+[13:57:05 +    8s] deployed 1.1.0-rc1 to green (2 replicas ready)
+[13:57:08 +   11s] smoke tests passed on preview (code kSGYaza)
+[13:58:01 +   64s] analysis: sent=854 observed=849 error_ratio=0.0000 p95=0.023429252377010955
+[13:58:01 +   65s] SWITCHED live traffic blue -> green
+[13:58:11 +   75s] bake: req_30s=1514 error_ratio=0.0000 p95=0.03606249999999988 breaches=0
+[13:58:21 +   85s] bake: req_30s=3637 error_ratio=0.0000 p95=0.0223776671962612 breaches=0
+[13:58:31 +   95s] bake: req_30s=5160 error_ratio=0.0000 p95=0.022525497835123073 breaches=0
+[13:58:41 +  105s] bake: req_30s=5353 error_ratio=0.0000 p95=0.02088755659278639 breaches=0
+[13:58:51 +  115s] bake: req_30s=5498 error_ratio=0.0000 p95=0.01841341666133397 breaches=0
+[13:59:01 +  125s] bake: req_30s=5710 error_ratio=0.0000 p95=0.018084575431221227 breaches=0
+[13:59:11 +  135s] bake: req_30s=5898 error_ratio=0.0504 p95=0.0162362962277078 breaches=1
+[13:59:21 +  145s] bake: req_30s=5392 error_ratio=0.0922 p95=0.021760234149460392 breaches=2
+[13:59:22 +  145s] ROLLED BACK live traffic green -> blue 81s after switch
+[13:59:22 +  146s] scaled green to 0; release 1.1.0-rc1 rejected
+[exit 2]

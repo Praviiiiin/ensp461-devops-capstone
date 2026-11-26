@@ -1,0 +1,18 @@
+
+# 2026-11-26 13:08:06 IST
+$ curl -s localhost:18080/healthz; echo; curl -s localhost:18080/readyz; echo; curl -s -XPOST localhost:18080/api/links -H "Content-Type: application/json" -d "{\"url\":\"https://www.krmangalam.edu.in/\"}" | tee /dev/stderr | python3 -c "import json,sys;print(json.load(sys.stdin)[\"code\"])" > /private/tmp/claude-501/pv-capstone-scratch/code; c=$(cat /private/tmp/claude-501/pv-capstone-scratch/code); echo; curl -si localhost:18080/$c | head -4; curl -s localhost:18080/api/links/$c; echo; curl -s -XPOST localhost:18080/api/links -H "Content-Type: application/json" -d "{\"url\":\"javascript:alert(1)\"}" -w " HTTP %{http_code}\n"
+{"colour":"blue","status":"ok","version":"1.0.0"}
+
+{"colour":"blue","status":"ready","version":"1.0.0"}
+
+{"code":"3bbruoM","short_url":"http://localhost:18080/3bbruoM","url":"https://www.krmangalam.edu.in/"}
+
+HTTP/1.1 302 FOUND
+Server: gunicorn
+Date: Thu, 26 Nov 2026 07:38:06 GMT
+Connection: keep-alive
+{"code":"3bbruoM","created_at":"2026-11-26T07:38:06.913399+00:00","hits":1,"url":"https://www.krmangalam.edu.in/"}
+
+{"error":"url must be an absolute http(s) URL up to 2048 characters"}
+ HTTP 400
+[exit 0]

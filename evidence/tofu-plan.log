@@ -1,0 +1,2119 @@
+
+# 2026-11-26 13:04:35 IST
+$ cd infra/terraform && tofu plan -no-color -out=pv.tfplan
+
+OpenTofu used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+OpenTofu will perform the following actions:
+
+  # helm_release.fluent_bit will be created
+  + resource "helm_release" "fluent_bit" {
+      + atomic                     = false
+      + chart                      = "fluent-bit"
+      + cleanup_on_fail            = false
+      + create_namespace           = false
+      + dependency_update          = false
+      + disable_crd_hooks          = false
+      + disable_openapi_validation = false
+      + disable_webhooks           = false
+      + force_update               = false
+      + id                         = (known after apply)
+      + lint                       = false
+      + max_history                = 0
+      + metadata                   = (known after apply)
+      + name                       = "pv-fluent-bit"
+      + namespace                  = "pv-monitoring"
+      + pass_credentials           = false
+      + recreate_pods              = false
+      + render_subchart_notes      = true
+      + replace                    = false
+      + repository                 = "https://fluent.github.io/helm-charts"
+      + reset_values               = false
+      + reuse_values               = false
+      + set_wo                     = (write-only attribute)
+      + skip_crds                  = false
+      + status                     = "deployed"
+      + take_ownership             = false
+      + timeout                    = 300
+      + upgrade_install            = false
+      + values                     = [
+          + <<-EOT
+                # fluent/fluent-bit 0.58.3 - tail only this project's app namespace and ship to Loki.
+                resources:
+                  requests: {cpu: 10m, memory: 32Mi}
+                  limits: {memory: 128Mi}
+                config:
+                  inputs: |
+                    [INPUT]
+                        Name              tail
+                        Path              /var/log/containers/*_pv-shortlink_*.log,/var/log/containers/pv-alert-sink-*_pv-monitoring_*.log
+                        multiline.parser  docker, cri
+                        Tag               kube.*
+                        Mem_Buf_Limit     5MB
+                        Skip_Long_Lines   On
+                        Refresh_Interval  5
+                  filters: |
+                    [FILTER]
+                        Name                kubernetes
+                        Match               kube.*
+                        Merge_Log           On
+                        Keep_Log            Off
+                        K8S-Logging.Parser  On
+                        K8S-Logging.Exclude On
+                  outputs: |
+                    [OUTPUT]
+                        Name        loki
+                        Match       kube.*
+                        Host        pv-loki.pv-monitoring.svc.cluster.local
+                        Port        3100
+                        Labels      job=fluent-bit, namespace=$kubernetes['namespace_name'], app=$kubernetes['labels']['app'], colour=$kubernetes['labels']['colour'], container=$kubernetes['container_name']
+                        Remove_Keys kubernetes, stream, _p
+                        Line_Format json
+                        Auto_Kubernetes_Labels Off
+            EOT,
+        ]
+      + verify                     = false
+      + version                    = "0.58.3"
+      + wait                       = true
+      + wait_for_jobs              = false
+    }
+
+  # helm_release.grafana will be created
+  + resource "helm_release" "grafana" {
+      + atomic                     = false
+      + chart                      = "grafana"
+      + cleanup_on_fail            = false
+      + create_namespace           = false
+      + dependency_update          = false
+      + disable_crd_hooks          = false
+      + disable_openapi_validation = false
+      + disable_webhooks           = false
+      + force_update               = false
+      + id                         = (known after apply)
+      + lint                       = false
+      + max_history                = 0
+      + metadata                   = (known after apply)
+      + name                       = "pv-grafana"
+      + namespace                  = "pv-monitoring"
+      + pass_credentials           = false
+      + recreate_pods              = false
+      + render_subchart_notes      = true
+      + replace                    = false
+      + repository                 = "https://grafana.github.io/helm-charts"
+      + reset_values               = false
+      + reuse_values               = false
+      + set_wo                     = (write-only attribute)
+      + skip_crds                  = false
+      + status                     = "deployed"
+      + take_ownership             = false
+      + timeout                    = 300
+      + upgrade_install            = false
+      + values                     = [
+          + <<-EOT
+                # grafana/grafana 10.5.15 - datasources and the ShortLink dashboard are provisioned, not clicked.
+                service:
+                  type: LoadBalancer
+                  port: 13000
+                resources:
+                  requests: {cpu: 20m, memory: 96Mi}
+                  limits: {memory: 256Mi}
+                persistence:
+                  enabled: false
+                rbac:
+                  namespaced: true
+                testFramework:
+                  enabled: false
+                grafana.ini:
+                  auth.anonymous:
+                    enabled: true
+                    org_role: Viewer
+                  analytics:
+                    reporting_enabled: false
+                    check_for_updates: false
+                datasources:
+                  datasources.yaml:
+                    apiVersion: 1
+                    datasources:
+                      - name: Prometheus
+                        uid: prometheus
+                        type: prometheus
+                        url: http://pv-prometheus-server.pv-monitoring.svc:19090
+                        isDefault: true
+                      - name: Loki
+                        uid: loki
+                        type: loki
+                        url: http://pv-loki.pv-monitoring.svc:3100
+                dashboardProviders:
+                  dashboardproviders.yaml:
+                    apiVersion: 1
+                    providers:
+                      - name: shortlink
+                        folder: ShortLink
+                        type: file
+                        disableDeletion: true
+                        options:
+                          path: /var/lib/grafana/dashboards/shortlink
+            EOT,
+          + <<-EOT
+                "admin":
+                  "existingSecret": "pv-grafana-admin"
+                "dashboards":
+                  "shortlink":
+                    "shortlink":
+                      "json": |-
+                        {
+                         "uid": "shortlink",
+                         "title": "ShortLink - blue/green service overview",
+                         "tags": [
+                          "shortlink"
+                         ],
+                         "timezone": "browser",
+                         "schemaVersion": 39,
+                         "refresh": "10s",
+                         "time": {
+                          "from": "now-30m",
+                          "to": "now"
+                         },
+                         "panels": [
+                          {
+                           "id": 1,
+                           "type": "stat",
+                           "title": "Database up (pg_up)",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 0,
+                            "y": 0,
+                            "w": 6,
+                            "h": 4
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "max(pg_up{namespace=\"pv-shortlink\"})",
+                             "legendFormat": "db",
+                             "instant": true
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "none",
+                             "mappings": [
+                              {
+                               "type": "value",
+                               "options": {
+                                "0": {
+                                 "text": "DOWN"
+                                },
+                                "1": {
+                                 "text": "UP"
+                                }
+                               }
+                              }
+                             ],
+                             "thresholds": {
+                              "mode": "absolute",
+                              "steps": [
+                               {
+                                "color": "red",
+                                "value": null
+                               },
+                               {
+                                "color": "green",
+                                "value": 1
+                               }
+                              ]
+                             }
+                            }
+                           },
+                           "options": {
+                            "colorMode": "background",
+                            "graphMode": "none",
+                            "textMode": "value_and_name",
+                            "reduceOptions": {
+                             "calcs": [
+                              "lastNotNull"
+                             ]
+                            }
+                           }
+                          },
+                          {
+                           "id": 2,
+                           "type": "stat",
+                           "title": "Available replicas",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 6,
+                            "y": 0,
+                            "w": 10,
+                            "h": 4
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "kube_deployment_status_replicas_available{namespace=\"pv-shortlink\"}",
+                             "legendFormat": "{{deployment}}",
+                             "instant": true
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "none",
+                             "mappings": [],
+                             "thresholds": {
+                              "mode": "absolute",
+                              "steps": [
+                               {
+                                "color": "red",
+                                "value": null
+                               },
+                               {
+                                "color": "green",
+                                "value": 1
+                               }
+                              ]
+                             }
+                            }
+                           },
+                           "options": {
+                            "colorMode": "background",
+                            "graphMode": "none",
+                            "textMode": "value_and_name",
+                            "reduceOptions": {
+                             "calcs": [
+                              "lastNotNull"
+                             ]
+                            }
+                           }
+                          },
+                          {
+                           "id": 3,
+                           "type": "stat",
+                           "title": "Firing alerts",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 16,
+                            "y": 0,
+                            "w": 8,
+                            "h": 4
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
+                             "legendFormat": "firing",
+                             "instant": true
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "none",
+                             "mappings": [],
+                             "thresholds": {
+                              "mode": "absolute",
+                              "steps": [
+                               {
+                                "color": "red",
+                                "value": null
+                               },
+                               {
+                                "color": "green",
+                                "value": 1
+                               }
+                              ]
+                             }
+                            }
+                           },
+                           "options": {
+                            "colorMode": "background",
+                            "graphMode": "none",
+                            "textMode": "value_and_name",
+                            "reduceOptions": {
+                             "calcs": [
+                              "lastNotNull"
+                             ]
+                            }
+                           }
+                          },
+                          {
+                           "id": 4,
+                           "type": "timeseries",
+                           "title": "Request rate by colour (req/s)",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 0,
+                            "y": 4,
+                            "w": 12,
+                            "h": 7
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "sum by (colour, version) (rate(shortlink_http_requests_total{route!~\"/healthz|/readyz|/metrics\"}[30s]))",
+                             "legendFormat": "{{colour}} {{version}}"
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "reqps",
+                             "custom": {
+                              "lineWidth": 2,
+                              "fillOpacity": 10
+                             }
+                            },
+                            "overrides": [
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*blue.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "blue"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*green.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "green"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "options": {
+                            "legend": {
+                             "displayMode": "list",
+                             "placement": "bottom"
+                            },
+                            "tooltip": {
+                             "mode": "multi"
+                            }
+                           }
+                          },
+                          {
+                           "id": 5,
+                           "type": "timeseries",
+                           "title": "5xx error ratio by colour",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 12,
+                            "y": 4,
+                            "w": 12,
+                            "h": 7
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "sum by (colour, version) (rate(shortlink_http_requests_total{status=~\"5..\",route!~\"/healthz|/readyz|/metrics\"}[30s])) / sum by (colour, version) (rate(shortlink_http_requests_total{route!~\"/healthz|/readyz|/metrics\"}[30s]))",
+                             "legendFormat": "{{colour}} {{version}}"
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "percentunit",
+                             "custom": {
+                              "lineWidth": 2,
+                              "fillOpacity": 10
+                             }
+                            },
+                            "overrides": [
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*blue.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "blue"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*green.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "green"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "options": {
+                            "legend": {
+                             "displayMode": "list",
+                             "placement": "bottom"
+                            },
+                            "tooltip": {
+                             "mode": "multi"
+                            }
+                           }
+                          },
+                          {
+                           "id": 6,
+                           "type": "timeseries",
+                           "title": "p95 latency by colour",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 0,
+                            "y": 11,
+                            "w": 12,
+                            "h": 7
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "histogram_quantile(0.95, sum by (le, colour, version) (rate(shortlink_http_request_duration_seconds_bucket{route!~\"/healthz|/readyz|/metrics\"}[30s])))",
+                             "legendFormat": "{{colour}} {{version}}"
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "s",
+                             "custom": {
+                              "lineWidth": 2,
+                              "fillOpacity": 10
+                             }
+                            },
+                            "overrides": [
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*blue.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "blue"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*green.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "green"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "options": {
+                            "legend": {
+                             "displayMode": "list",
+                             "placement": "bottom"
+                            },
+                            "tooltip": {
+                             "mode": "multi"
+                            }
+                           }
+                          },
+                          {
+                           "id": 7,
+                           "type": "timeseries",
+                           "title": "Container restarts",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 12,
+                            "y": 11,
+                            "w": 12,
+                            "h": 7
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "sum by (pod) (kube_pod_container_status_restarts_total{namespace=\"pv-shortlink\"})",
+                             "legendFormat": "{{pod}}"
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "none",
+                             "custom": {
+                              "lineWidth": 2,
+                              "fillOpacity": 10
+                             }
+                            },
+                            "overrides": [
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*blue.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "blue"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*green.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "green"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "options": {
+                            "legend": {
+                             "displayMode": "list",
+                             "placement": "bottom"
+                            },
+                            "tooltip": {
+                             "mode": "multi"
+                            }
+                           }
+                          },
+                          {
+                           "id": 8,
+                           "type": "timeseries",
+                           "title": "CPU by pod (cores)",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 0,
+                            "y": 18,
+                            "w": 12,
+                            "h": 7
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"pv-shortlink\", container!=\"\", container!=\"POD\"}[1m]))",
+                             "legendFormat": "{{pod}}"
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "none",
+                             "custom": {
+                              "lineWidth": 2,
+                              "fillOpacity": 10
+                             }
+                            },
+                            "overrides": [
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*blue.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "blue"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*green.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "green"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "options": {
+                            "legend": {
+                             "displayMode": "list",
+                             "placement": "bottom"
+                            },
+                            "tooltip": {
+                             "mode": "multi"
+                            }
+                           }
+                          },
+                          {
+                           "id": 9,
+                           "type": "timeseries",
+                           "title": "Memory working set by pod",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 12,
+                            "y": 18,
+                            "w": 12,
+                            "h": 7
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"pv-shortlink\", container!=\"\", container!=\"POD\"})",
+                             "legendFormat": "{{pod}}"
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "bytes",
+                             "custom": {
+                              "lineWidth": 2,
+                              "fillOpacity": 10
+                             }
+                            },
+                            "overrides": [
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*blue.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "blue"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*green.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "green"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "options": {
+                            "legend": {
+                             "displayMode": "list",
+                             "placement": "bottom"
+                            },
+                            "tooltip": {
+                             "mode": "multi"
+                            }
+                           }
+                          },
+                          {
+                           "id": 10,
+                           "type": "logs",
+                           "title": "ShortLink 5xx log lines (Loki)",
+                           "datasource": {
+                            "type": "loki",
+                            "uid": "loki"
+                           },
+                           "gridPos": {
+                            "x": 0,
+                            "y": 25,
+                            "w": 24,
+                            "h": 8
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "loki",
+                              "uid": "loki"
+                             },
+                             "expr": "{namespace=\"pv-shortlink\", app=\"shortlink\"} | json | status >= 500"
+                            }
+                           ],
+                           "options": {
+                            "showTime": true,
+                            "wrapLogMessage": true,
+                            "sortOrder": "Descending"
+                           }
+                          }
+                         ]
+                        }
+            EOT,
+        ]
+      + verify                     = false
+      + version                    = "10.5.15"
+      + wait                       = true
+      + wait_for_jobs              = false
+    }
+
+  # helm_release.loki will be created
+  + resource "helm_release" "loki" {
+      + atomic                     = false
+      + chart                      = "loki"
+      + cleanup_on_fail            = false
+      + create_namespace           = false
+      + dependency_update          = false
+      + disable_crd_hooks          = false
+      + disable_openapi_validation = false
+      + disable_webhooks           = false
+      + force_update               = false
+      + id                         = (known after apply)
+      + lint                       = false
+      + max_history                = 0
+      + metadata                   = (known after apply)
+      + name                       = "pv-loki"
+      + namespace                  = "pv-monitoring"
+      + pass_credentials           = false
+      + recreate_pods              = false
+      + render_subchart_notes      = true
+      + replace                    = false
+      + repository                 = "https://grafana.github.io/helm-charts"
+      + reset_values               = false
+      + reuse_values               = false
+      + set_wo                     = (write-only attribute)
+      + skip_crds                  = false
+      + status                     = "deployed"
+      + take_ownership             = false
+      + timeout                    = 600
+      + upgrade_install            = false
+      + values                     = [
+          + <<-EOT
+                # grafana/loki 7.7.0 in single-binary mode with filesystem storage.
+                deploymentMode: SingleBinary
+                loki:
+                  auth_enabled: false
+                  commonConfig:
+                    replication_factor: 1
+                  storage:
+                    type: filesystem
+                  schemaConfig:
+                    configs:
+                      - from: "2024-04-01"
+                        store: tsdb
+                        object_store: filesystem
+                        schema: v13
+                        index: {prefix: loki_index_, period: 24h}
+                  limits_config:
+                    retention_period: 72h
+                    allow_structured_metadata: true
+                  compactor:
+                    retention_enabled: true
+                    delete_request_store: filesystem
+                singleBinary:
+                  replicas: 1
+                  persistence:
+                    size: 2Gi
+                  resources:
+                    requests: {cpu: 50m, memory: 128Mi}
+                    limits: {memory: 512Mi}
+                read: {replicas: 0}
+                write: {replicas: 0}
+                backend: {replicas: 0}
+                gateway: {enabled: false}
+                chunksCache: {enabled: false}
+                resultsCache: {enabled: false}
+                lokiCanary: {enabled: false}
+                test: {enabled: false}
+                minio: {enabled: false}
+            EOT,
+        ]
+      + verify                     = false
+      + version                    = "7.7.0"
+      + wait                       = true
+      + wait_for_jobs              = false
+    }
+
+  # helm_release.prometheus will be created
+  + resource "helm_release" "prometheus" {
+      + atomic                     = false
+      + chart                      = "prometheus"
+      + cleanup_on_fail            = false
+      + create_namespace           = false
+      + dependency_update          = false
+      + disable_crd_hooks          = false
+      + disable_openapi_validation = false
+      + disable_webhooks           = false
+      + force_update               = false
+      + id                         = (known after apply)
+      + lint                       = false
+      + max_history                = 0
+      + metadata                   = (known after apply)
+      + name                       = "pv-prometheus"
+      + namespace                  = "pv-monitoring"
+      + pass_credentials           = false
+      + recreate_pods              = false
+      + render_subchart_notes      = true
+      + replace                    = false
+      + repository                 = "https://prometheus-community.github.io/helm-charts"
+      + reset_values               = false
+      + reuse_values               = false
+      + set_wo                     = (write-only attribute)
+      + skip_crds                  = false
+      + status                     = "deployed"
+      + take_ownership             = false
+      + timeout                    = 600
+      + upgrade_install            = false
+      + values                     = [
+          + <<-EOT
+                # prometheus-community/prometheus 30.0.1 - small single-node footprint, no CRDs needed.
+                server:
+                  global:
+                    scrape_interval: 5s
+                    evaluation_interval: 5s
+                  retention: 3d
+                  persistentVolume:
+                    size: 2Gi
+                  resources:
+                    requests: {cpu: 100m, memory: 256Mi}
+                    limits: {memory: 768Mi}
+                  service:
+                    type: LoadBalancer
+                    servicePort: 19090
+                  securityContext:
+                    runAsUser: 65534
+                    runAsNonRoot: true
+                    runAsGroup: 65534
+                    fsGroup: 65534
+                    seccompProfile: {type: RuntimeDefault}
+                  containerSecurityContext:
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities: {drop: [ALL]}
+                alertmanager:
+                  enabled: true
+                  persistence:
+                    size: 256Mi
+                  resources:
+                    requests: {cpu: 10m, memory: 32Mi}
+                    limits: {memory: 128Mi}
+                  service:
+                    type: LoadBalancer
+                    port: 19093
+                  config:
+                    global:
+                      resolve_timeout: 2m
+                    route:
+                      receiver: alert-sink
+                      group_by: [alertname, colour]
+                      group_wait: 10s
+                      group_interval: 30s
+                      repeat_interval: 30m
+                    receivers:
+                      - name: alert-sink
+                        webhook_configs:
+                          - url: http://pv-alert-sink.pv-monitoring.svc:8080/alerts
+                            send_resolved: true
+                kube-state-metrics:
+                  enabled: true
+                  resources:
+                    requests: {cpu: 10m, memory: 32Mi}
+                    limits: {memory: 128Mi}
+                  # only watch the namespaces this project owns
+                  namespaces: "pv-shortlink,pv-monitoring"
+                prometheus-node-exporter:
+                  enabled: false
+                prometheus-pushgateway:
+                  enabled: false
+                configmapReload:
+                  prometheus:
+                    resources:
+                      requests: {cpu: 5m, memory: 16Mi}
+            EOT,
+          + <<-EOT
+                "serverFiles":
+                  "alerting_rules.yml":
+                    "groups":
+                    - "name": "shortlink"
+                      "rules":
+                      - "alert": "ShortLinkHighErrorRate"
+                        "annotations":
+                          "summary": "ShortLink {{ $labels.colour }} ({{ $labels.version }}) 5xx ratio
+                            {{ $value | humanizePercentage }}"
+                        "expr": |
+                          sum by (colour, version) (rate(shortlink_http_requests_total{status=~"5..",route!~"/healthz|/readyz|/metrics"}[1m]))
+                            / sum by (colour, version) (rate(shortlink_http_requests_total{route!~"/healthz|/readyz|/metrics"}[1m])) > 0.05
+                        "for": "30s"
+                        "labels":
+                          "severity": "critical"
+                      - "alert": "ShortLinkHighLatency"
+                        "annotations":
+                          "summary": "ShortLink {{ $labels.colour }} p95 latency {{ $value | humanizeDuration
+                            }}"
+                        "expr": |
+                          histogram_quantile(0.95, sum by (le, colour, version) (rate(shortlink_http_request_duration_seconds_bucket{route!~"/healthz|/readyz|/metrics"}[1m]))) > 0.3
+                        "for": "1m"
+                        "labels":
+                          "severity": "warning"
+                      - "alert": "ShortLinkTargetDown"
+                        "annotations":
+                          "summary": "Scrape target {{ $labels.pod }} is down"
+                        "expr": "up{job=\"kubernetes-pods\", namespace=\"pv-shortlink\"} == 0"
+                        "for": "30s"
+                        "labels":
+                          "severity": "critical"
+                      - "alert": "ShortLinkPodsNotReady"
+                        "annotations":
+                          "summary": "Pod {{ $labels.pod }} not ready for 1m"
+                        "expr": |
+                          sum by (namespace, pod) (kube_pod_status_ready{namespace="pv-shortlink", condition="false"}) > 0
+                        "for": "1m"
+                        "labels":
+                          "severity": "warning"
+                      - "alert": "ShortLinkDatabaseDown"
+                        "annotations":
+                          "summary": "PostgreSQL exporter reports the database down"
+                        "expr": "pg_up{namespace=\"pv-shortlink\"} == 0 or absent(pg_up{namespace=\"pv-shortlink\"})"
+                        "for": "30s"
+                        "labels":
+                          "severity": "critical"
+            EOT,
+        ]
+      + verify                     = false
+      + version                    = "30.0.1"
+      + wait                       = true
+      + wait_for_jobs              = false
+    }
+
+  # kubernetes_limit_range_v1.app will be created
+  + resource "kubernetes_limit_range_v1" "app" {
+      + id = (known after apply)
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "pv-shortlink-defaults"
+          + namespace        = "pv-shortlink"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+
+      + spec {
+          + limit {
+              + default         = {
+                  + "cpu"    = "500m"
+                  + "memory" = "256Mi"
+                }
+              + default_request = {
+                  + "cpu"    = "50m"
+                  + "memory" = "64Mi"
+                }
+              + max             = {
+                  + "cpu"    = "1"
+                  + "memory" = "1Gi"
+                }
+              + type            = "Container"
+            }
+        }
+    }
+
+  # kubernetes_manifest.alert_sink["ConfigMap/pv-alert-sink"] will be created
+  + resource "kubernetes_manifest" "alert_sink" {
+      + manifest = {
+          + apiVersion = "v1"
+          + data       = {
+              + "sink.py" = <<-EOT
+                    import json, http.server
+                    class H(http.server.BaseHTTPRequestHandler):
+                        def do_POST(self):
+                            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                            for a in body.get("alerts", []):
+                                print(json.dumps({"receiver": body.get("receiver"), "status": a["status"],
+                                                  "alertname": a["labels"].get("alertname"), "labels": a["labels"],
+                                                  "summary": a["annotations"].get("summary"), "startsAt": a["startsAt"]}), flush=True)
+                            self.send_response(200); self.end_headers()
+                        def log_message(self, *args):
+                            pass
+                    http.server.ThreadingHTTPServer(("", 8080), H).serve_forever()
+                EOT
+            }
+          + kind       = "ConfigMap"
+          + metadata   = {
+              + name      = "pv-alert-sink"
+              + namespace = "pv-monitoring"
+            }
+        }
+      + object   = {
+          + apiVersion = "v1"
+          + binaryData = (known after apply)
+          + data       = {
+              + "sink.py" = <<-EOT
+                    import json, http.server
+                    class H(http.server.BaseHTTPRequestHandler):
+                        def do_POST(self):
+                            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                            for a in body.get("alerts", []):
+                                print(json.dumps({"receiver": body.get("receiver"), "status": a["status"],
+                                                  "alertname": a["labels"].get("alertname"), "labels": a["labels"],
+                                                  "summary": a["annotations"].get("summary"), "startsAt": a["startsAt"]}), flush=True)
+                            self.send_response(200); self.end_headers()
+                        def log_message(self, *args):
+                            pass
+                    http.server.ThreadingHTTPServer(("", 8080), H).serve_forever()
+                EOT
+            }
+          + immutable  = (known after apply)
+          + kind       = "ConfigMap"
+          + metadata   = {
+              + annotations                = (known after apply)
+              + creationTimestamp          = (known after apply)
+              + deletionGracePeriodSeconds = (known after apply)
+              + deletionTimestamp          = (known after apply)
+              + finalizers                 = (known after apply)
+              + generateName               = (known after apply)
+              + generation                 = (known after apply)
+              + labels                     = (known after apply)
+              + managedFields              = (known after apply)
+              + name                       = "pv-alert-sink"
+              + namespace                  = "pv-monitoring"
+              + ownerReferences            = (known after apply)
+              + resourceVersion            = (known after apply)
+              + selfLink                   = (known after apply)
+              + uid                        = (known after apply)
+            }
+        }
+    }
+
+  # kubernetes_manifest.alert_sink["Deployment/pv-alert-sink"] will be created
+  + resource "kubernetes_manifest" "alert_sink" {
+      + manifest = {
+          + apiVersion = "apps/v1"
+          + kind       = "Deployment"
+          + metadata   = {
+              + labels    = {
+                  + app = "pv-alert-sink"
+                }
+              + name      = "pv-alert-sink"
+              + namespace = "pv-monitoring"
+            }
+          + spec       = {
+              + replicas = 1
+              + selector = {
+                  + matchLabels = {
+                      + app = "pv-alert-sink"
+                    }
+                }
+              + template = {
+                  + metadata = {
+                      + labels = {
+                          + app = "pv-alert-sink"
+                        }
+                    }
+                  + spec     = {
+                      + automountServiceAccountToken = false
+                      + containers                   = [
+                          + {
+                              + command         = [
+                                  + "python",
+                                  + "-u",
+                                  + "/app/sink.py",
+                                ]
+                              + image           = "python:3.13-slim"
+                              + imagePullPolicy = "IfNotPresent"
+                              + name            = "sink"
+                              + ports           = [
+                                  + {
+                                      + containerPort = 8080
+                                    },
+                                ]
+                              + resources       = {
+                                  + limits   = {
+                                      + cpu    = "100m"
+                                      + memory = "64Mi"
+                                    }
+                                  + requests = {
+                                      + cpu    = "5m"
+                                      + memory = "16Mi"
+                                    }
+                                }
+                              + securityContext = {
+                                  + allowPrivilegeEscalation = false
+                                  + capabilities             = {
+                                      + drop = [
+                                          + "ALL",
+                                        ]
+                                    }
+                                  + readOnlyRootFilesystem   = true
+                                }
+                              + volumeMounts    = [
+                                  + {
+                                      + mountPath = "/app"
+                                      + name      = "app"
+                                    },
+                                ]
+                            },
+                        ]
+                      + securityContext              = {
+                          + runAsNonRoot   = true
+                          + runAsUser      = 65534
+                          + seccompProfile = {
+                              + type = "RuntimeDefault"
+                            }
+                        }
+                      + volumes                      = [
+                          + {
+                              + configMap = {
+                                  + name = "pv-alert-sink"
+                                }
+                              + name      = "app"
+                            },
+                        ]
+                    }
+                }
+            }
+        }
+      + object   = {
+          + apiVersion = "apps/v1"
+          + kind       = "Deployment"
+          + metadata   = {
+              + annotations                = (known after apply)
+              + creationTimestamp          = (known after apply)
+              + deletionGracePeriodSeconds = (known after apply)
+              + deletionTimestamp          = (known after apply)
+              + finalizers                 = (known after apply)
+              + generateName               = (known after apply)
+              + generation                 = (known after apply)
+              + labels                     = (known after apply)
+              + managedFields              = (known after apply)
+              + name                       = "pv-alert-sink"
+              + namespace                  = "pv-monitoring"
+              + ownerReferences            = (known after apply)
+              + resourceVersion            = (known after apply)
+              + selfLink                   = (known after apply)
+              + uid                        = (known after apply)
+            }
+          + spec       = {
+              + minReadySeconds         = (known after apply)
+              + paused                  = (known after apply)
+              + progressDeadlineSeconds = (known after apply)
+              + replicas                = 1
+              + revisionHistoryLimit    = (known after apply)
+              + selector                = {
+                  + matchExpressions = (known after apply)
+                  + matchLabels      = {
+                      + app = "pv-alert-sink"
+                    }
+                }
+              + strategy                = {
+                  + rollingUpdate = {
+                      + maxSurge       = (known after apply)
+                      + maxUnavailable = (known after apply)
+                    }
+                  + type          = (known after apply)
+                }
+              + template                = {
+                  + metadata = {
+                      + annotations                = (known after apply)
+                      + creationTimestamp          = (known after apply)
+                      + deletionGracePeriodSeconds = (known after apply)
+                      + deletionTimestamp          = (known after apply)
+                      + finalizers                 = (known after apply)
+                      + generateName               = (known after apply)
+                      + generation                 = (known after apply)
+                      + labels                     = {
+                          + app = "pv-alert-sink"
+                        }
+                      + managedFields              = (known after apply)
+                      + name                       = (known after apply)
+                      + namespace                  = (known after apply)
+                      + ownerReferences            = (known after apply)
+                      + resourceVersion            = (known after apply)
+                      + selfLink                   = (known after apply)
+                      + uid                        = (known after apply)
+                    }
+                  + spec     = {
+                      + activeDeadlineSeconds         = (known after apply)
+                      + affinity                      = {
+                          + nodeAffinity    = {
+                              + preferredDuringSchedulingIgnoredDuringExecution = (known after apply)
+                              + requiredDuringSchedulingIgnoredDuringExecution  = {
+                                  + nodeSelectorTerms = (known after apply)
+                                }
+                            }
+                          + podAffinity     = {
+                              + preferredDuringSchedulingIgnoredDuringExecution = (known after apply)
+                              + requiredDuringSchedulingIgnoredDuringExecution  = (known after apply)
+                            }
+                          + podAntiAffinity = {
+                              + preferredDuringSchedulingIgnoredDuringExecution = (known after apply)
+                              + requiredDuringSchedulingIgnoredDuringExecution  = (known after apply)
+                            }
+                        }
+                      + automountServiceAccountToken  = false
+                      + containers                    = [
+                          + {
+                              + args                     = (known after apply)
+                              + command                  = [
+                                  + "python",
+                                  + "-u",
+                                  + "/app/sink.py",
+                                ]
+                              + env                      = (known after apply)
+                              + envFrom                  = (known after apply)
+                              + image                    = "python:3.13-slim"
+                              + imagePullPolicy          = "IfNotPresent"
+                              + lifecycle                = {
+                                  + postStart  = {
+                                      + exec      = {
+                                          + command = (known after apply)
+                                        }
+                                      + httpGet   = {
+                                          + host        = (known after apply)
+                                          + httpHeaders = (known after apply)
+                                          + path        = (known after apply)
+                                          + port        = (known after apply)
+                                          + scheme      = (known after apply)
+                                        }
+                                      + sleep     = {
+                                          + seconds = (known after apply)
+                                        }
+                                      + tcpSocket = {
+                                          + host = (known after apply)
+                                          + port = (known after apply)
+                                        }
+                                    }
+                                  + preStop    = {
+                                      + exec      = {
+                                          + command = (known after apply)
+                                        }
+                                      + httpGet   = {
+                                          + host        = (known after apply)
+                                          + httpHeaders = (known after apply)
+                                          + path        = (known after apply)
+                                          + port        = (known after apply)
+                                          + scheme      = (known after apply)
+                                        }
+                                      + sleep     = {
+                                          + seconds = (known after apply)
+                                        }
+                                      + tcpSocket = {
+                                          + host = (known after apply)
+                                          + port = (known after apply)
+                                        }
+                                    }
+                                  + stopSignal = (known after apply)
+                                }
+                              + livenessProbe            = {
+                                  + exec                          = {
+                                      + command = (known after apply)
+                                    }
+                                  + failureThreshold              = (known after apply)
+                                  + grpc                          = {
+                                      + port    = (known after apply)
+                                      + service = (known after apply)
+                                    }
+                                  + httpGet                       = {
+                                      + host        = (known after apply)
+                                      + httpHeaders = (known after apply)
+                                      + path        = (known after apply)
+                                      + port        = (known after apply)
+                                      + scheme      = (known after apply)
+                                    }
+                                  + initialDelaySeconds           = (known after apply)
+                                  + periodSeconds                 = (known after apply)
+                                  + successThreshold              = (known after apply)
+                                  + tcpSocket                     = {
+                                      + host = (known after apply)
+                                      + port = (known after apply)
+                                    }
+                                  + terminationGracePeriodSeconds = (known after apply)
+                                  + timeoutSeconds                = (known after apply)
+                                }
+                              + name                     = "sink"
+                              + ports                    = [
+                                  + {
+                                      + containerPort = 8080
+                                      + hostIP        = (known after apply)
+                                      + hostPort      = (known after apply)
+                                      + name          = (known after apply)
+                                      + protocol      = (known after apply)
+                                    },
+                                ]
+                              + readinessProbe           = {
+                                  + exec                          = {
+                                      + command = (known after apply)
+                                    }
+                                  + failureThreshold              = (known after apply)
+                                  + grpc                          = {
+                                      + port    = (known after apply)
+                                      + service = (known after apply)
+                                    }
+                                  + httpGet                       = {
+                                      + host        = (known after apply)
+                                      + httpHeaders = (known after apply)
+                                      + path        = (known after apply)
+                                      + port        = (known after apply)
+                                      + scheme      = (known after apply)
+                                    }
+                                  + initialDelaySeconds           = (known after apply)
+                                  + periodSeconds                 = (known after apply)
+                                  + successThreshold              = (known after apply)
+                                  + tcpSocket                     = {
+                                      + host = (known after apply)
+                                      + port = (known after apply)
+                                    }
+                                  + terminationGracePeriodSeconds = (known after apply)
+                                  + timeoutSeconds                = (known after apply)
+                                }
+                              + resizePolicy             = (known after apply)
+                              + resources                = {
+                                  + claims   = (known after apply)
+                                  + limits   = {
+                                      + cpu    = "100m"
+                                      + memory = "64Mi"
+                                    }
+                                  + requests = {
+                                      + cpu    = "5m"
+                                      + memory = "16Mi"
+                                    }
+                                }
+                              + restartPolicy            = (known after apply)
+                              + restartPolicyRules       = (known after apply)
+                              + securityContext          = {
+                                  + allowPrivilegeEscalation = false
+                                  + appArmorProfile          = {
+                                      + localhostProfile = (known after apply)
+                                      + type             = (known after apply)
+                                    }
+                                  + capabilities             = {
+                                      + add  = (known after apply)
+                                      + drop = [
+                                          + "ALL",
+                                        ]
+                                    }
+                                  + privileged               = (known after apply)
+                                  + procMount                = (known after apply)
+                                  + readOnlyRootFilesystem   = true
+                                  + runAsGroup               = (known after apply)
+                                  + runAsNonRoot             = (known after apply)
+                                  + runAsUser                = (known after apply)
+                                  + seLinuxOptions           = {
+                                      + level = (known after apply)
+                                      + role  = (known after apply)
+                                      + type  = (known after apply)
+                                      + user  = (known after apply)
+                                    }
+                                  + seccompProfile           = {
+                                      + localhostProfile = (known after apply)
+                                      + type             = (known after apply)
+                                    }
+                                  + windowsOptions           = {
+                                      + gmsaCredentialSpec     = (known after apply)
+                                      + gmsaCredentialSpecName = (known after apply)
+                                      + hostProcess            = (known after apply)
+                                      + runAsUserName          = (known after apply)
+                                    }
+                                }
+                              + startupProbe             = {
+                                  + exec                          = {
+                                      + command = (known after apply)
+                                    }
+                                  + failureThreshold              = (known after apply)
+                                  + grpc                          = {
+                                      + port    = (known after apply)
+                                      + service = (known after apply)
+                                    }
+                                  + httpGet                       = {
+                                      + host        = (known after apply)
+                                      + httpHeaders = (known after apply)
+                                      + path        = (known after apply)
+                                      + port        = (known after apply)
+                                      + scheme      = (known after apply)
+                                    }
+                                  + initialDelaySeconds           = (known after apply)
+                                  + periodSeconds                 = (known after apply)
+                                  + successThreshold              = (known after apply)
+                                  + tcpSocket                     = {
+                                      + host = (known after apply)
+                                      + port = (known after apply)
+                                    }
+                                  + terminationGracePeriodSeconds = (known after apply)
+                                  + timeoutSeconds                = (known after apply)
+                                }
+                              + stdin                    = (known after apply)
+                              + stdinOnce                = (known after apply)
+                              + terminationMessagePath   = (known after apply)
+                              + terminationMessagePolicy = (known after apply)
+                              + tty                      = (known after apply)
+                              + volumeDevices            = (known after apply)
+                              + volumeMounts             = [
+                                  + {
+                                      + mountPath         = "/app"
+                                      + mountPropagation  = (known after apply)
+                                      + name              = "app"
+                                      + readOnly          = (known after apply)
+                                      + recursiveReadOnly = (known after apply)
+                                      + subPath           = (known after apply)
+                                      + subPathExpr       = (known after apply)
+                                    },
+                                ]
+                              + workingDir               = (known after apply)
+                            },
+                        ]
+                      + dnsConfig                     = {
+                          + nameservers = (known after apply)
+                          + options     = (known after apply)
+                          + searches    = (known after apply)
+                        }
+                      + dnsPolicy                     = (known after apply)
+                      + enableServiceLinks            = (known after apply)
+                      + ephemeralContainers           = (known after apply)
+                      + hostAliases                   = (known after apply)
+                      + hostIPC                       = (known after apply)
+                      + hostNetwork                   = (known after apply)
+                      + hostPID                       = (known after apply)
+                      + hostUsers                     = (known after apply)
+                      + hostname                      = (known after apply)
+                      + hostnameOverride              = (known after apply)
+                      + imagePullSecrets              = (known after apply)
+                      + initContainers                = (known after apply)
+                      + nodeName                      = (known after apply)
+                      + nodeSelector                  = (known after apply)
+                      + os                            = {
+                          + name = (known after apply)
+                        }
+                      + overhead                      = (known after apply)
+                      + preemptionPolicy              = (known after apply)
+                      + priority                      = (known after apply)
+                      + priorityClassName             = (known after apply)
+                      + readinessGates                = (known after apply)
+                      + resourceClaims                = (known after apply)
+                      + resources                     = {
+                          + claims   = (known after apply)
+                          + limits   = (known after apply)
+                          + requests = (known after apply)
+                        }
+                      + restartPolicy                 = (known after apply)
+                      + runtimeClassName              = (known after apply)
+                      + schedulerName                 = (known after apply)
+                      + schedulingGates               = (known after apply)
+                      + schedulingGroup               = {
+                          + podGroupName = (known after apply)
+                        }
+                      + securityContext               = {
+                          + appArmorProfile          = {
+                              + localhostProfile = (known after apply)
+                              + type             = (known after apply)
+                            }
+                          + fsGroup                  = (known after apply)
+                          + fsGroupChangePolicy      = (known after apply)
+                          + runAsGroup               = (known after apply)
+                          + runAsNonRoot             = true
+                          + runAsUser                = 65534
+                          + seLinuxChangePolicy      = (known after apply)
+                          + seLinuxOptions           = {
+                              + level = (known after apply)
+                              + role  = (known after apply)
+                              + type  = (known after apply)
+                              + user  = (known after apply)
+                            }
+                          + seccompProfile           = {
+                              + localhostProfile = (known after apply)
+                              + type             = "RuntimeDefault"
+                            }
+                          + supplementalGroups       = (known after apply)
+                          + supplementalGroupsPolicy = (known after apply)
+                          + sysctls                  = (known after apply)
+                          + windowsOptions           = {
+                              + gmsaCredentialSpec     = (known after apply)
+                              + gmsaCredentialSpecName = (known after apply)
+                              + hostProcess            = (known after apply)
+                              + runAsUserName          = (known after apply)
+                            }
+                        }
+                      + serviceAccount                = (known after apply)
+                      + serviceAccountName            = (known after apply)
+                      + setHostnameAsFQDN             = (known after apply)
+                      + shareProcessNamespace         = (known after apply)
+                      + subdomain                     = (known after apply)
+                      + terminationGracePeriodSeconds = (known after apply)
+                      + tolerations                   = (known after apply)
+                      + topologySpreadConstraints     = (known after apply)
+                      + volumes                       = [
+                          + {
+                              + awsElasticBlockStore  = {
+                                  + fsType    = (known after apply)
+                                  + partition = (known after apply)
+                                  + readOnly  = (known after apply)
+                                  + volumeID  = (known after apply)
+                                }
+                              + azureDisk             = {
+                                  + cachingMode = (known after apply)
+                                  + diskName    = (known after apply)
+                                  + diskURI     = (known after apply)
+                                  + fsType      = (known after apply)
+                                  + kind        = (known after apply)
+                                  + readOnly    = (known after apply)
+                                }
+                              + azureFile             = {
+                                  + readOnly   = (known after apply)
+                                  + secretName = (known after apply)
+                                  + shareName  = (known after apply)
+                                }
+                              + cephfs                = {
+                                  + monitors   = (known after apply)
+                                  + path       = (known after apply)
+                                  + readOnly   = (known after apply)
+                                  + secretFile = (known after apply)
+                                  + secretRef  = {
+                                      + name = (known after apply)
+                                    }
+                                  + user       = (known after apply)
+                                }
+                              + cinder                = {
+                                  + fsType    = (known after apply)
+                                  + readOnly  = (known after apply)
+                                  + secretRef = {
+                                      + name = (known after apply)
+                                    }
+                                  + volumeID  = (known after apply)
+                                }
+                              + configMap             = {
+                                  + defaultMode = (known after apply)
+                                  + items       = (known after apply)
+                                  + name        = "pv-alert-sink"
+                                  + optional    = (known after apply)
+                                }
+                              + csi                   = {
+                                  + driver               = (known after apply)
+                                  + fsType               = (known after apply)
+                                  + nodePublishSecretRef = {
+                                      + name = (known after apply)
+                                    }
+                                  + readOnly             = (known after apply)
+                                  + volumeAttributes     = (known after apply)
+                                }
+                              + downwardAPI           = {
+                                  + defaultMode = (known after apply)
+                                  + items       = (known after apply)
+                                }
+                              + emptyDir              = {
+                                  + medium    = (known after apply)
+                                  + sizeLimit = (known after apply)
+                                }
+                              + ephemeral             = {
+                                  + volumeClaimTemplate = {
+                                      + metadata = {
+                                          + annotations                = (known after apply)
+                                          + creationTimestamp          = (known after apply)
+                                          + deletionGracePeriodSeconds = (known after apply)
+                                          + deletionTimestamp          = (known after apply)
+                                          + finalizers                 = (known after apply)
+                                          + generateName               = (known after apply)
+                                          + generation                 = (known after apply)
+                                          + labels                     = (known after apply)
+                                          + managedFields              = (known after apply)
+                                          + name                       = (known after apply)
+                                          + namespace                  = (known after apply)
+                                          + ownerReferences            = (known after apply)
+                                          + resourceVersion            = (known after apply)
+                                          + selfLink                   = (known after apply)
+                                          + uid                        = (known after apply)
+                                        }
+                                      + spec     = {
+                                          + accessModes               = (known after apply)
+                                          + dataSource                = {
+                                              + apiGroup = (known after apply)
+                                              + kind     = (known after apply)
+                                              + name     = (known after apply)
+                                            }
+                                          + dataSourceRef             = {
+                                              + apiGroup  = (known after apply)
+                                              + kind      = (known after apply)
+                                              + name      = (known after apply)
+                                              + namespace = (known after apply)
+                                            }
+                                          + resources                 = {
+                                              + limits   = (known after apply)
+                                              + requests = (known after apply)
+                                            }
+                                          + selector                  = {
+                                              + matchExpressions = (known after apply)
+                                              + matchLabels      = (known after apply)
+                                            }
+                                          + storageClassName          = (known after apply)
+                                          + volumeAttributesClassName = (known after apply)
+                                          + volumeMode                = (known after apply)
+                                          + volumeName                = (known after apply)
+                                        }
+                                    }
+                                }
+                              + fc                    = {
+                                  + fsType     = (known after apply)
+                                  + lun        = (known after apply)
+                                  + readOnly   = (known after apply)
+                                  + targetWWNs = (known after apply)
+                                  + wwids      = (known after apply)
+                                }
+                              + flexVolume            = {
+                                  + driver    = (known after apply)
+                                  + fsType    = (known after apply)
+                                  + options   = (known after apply)
+                                  + readOnly  = (known after apply)
+                                  + secretRef = {
+                                      + name = (known after apply)
+                                    }
+                                }
+                              + flocker               = {
+                                  + datasetName = (known after apply)
+                                  + datasetUUID = (known after apply)
+                                }
+                              + gcePersistentDisk     = {
+                                  + fsType    = (known after apply)
+                                  + partition = (known after apply)
+                                  + pdName    = (known after apply)
+                                  + readOnly  = (known after apply)
+                                }
+                              + gitRepo               = {
+                                  + directory  = (known after apply)
+                                  + repository = (known after apply)
+                                  + revision   = (known after apply)
+                                }
+                              + glusterfs             = {
+                                  + endpoints = (known after apply)
+                                  + path      = (known after apply)
+                                  + readOnly  = (known after apply)
+                                }
+                              + hostPath              = {
+                                  + path = (known after apply)
+                                  + type = (known after apply)
+                                }
+                              + image                 = {
+                                  + pullPolicy = (known after apply)
+                                  + reference  = (known after apply)
+                                }
+                              + iscsi                 = {
+                                  + chapAuthDiscovery = (known after apply)
+                                  + chapAuthSession   = (known after apply)
+                                  + fsType            = (known after apply)
+                                  + initiatorName     = (known after apply)
+                                  + iqn               = (known after apply)
+                                  + iscsiInterface    = (known after apply)
+                                  + lun               = (known after apply)
+                                  + portals           = (known after apply)
+                                  + readOnly          = (known after apply)
+                                  + secretRef         = {
+                                      + name = (known after apply)
+                                    }
+                                  + targetPortal      = (known after apply)
+                                }
+                              + name                  = "app"
+                              + nfs                   = {
+                                  + path     = (known after apply)
+                                  + readOnly = (known after apply)
+                                  + server   = (known after apply)
+                                }
+                              + persistentVolumeClaim = {
+                                  + claimName = (known after apply)
+                                  + readOnly  = (known after apply)
+                                }
+                              + photonPersistentDisk  = {
+                                  + fsType = (known after apply)
+                                  + pdID   = (known after apply)
+                                }
+                              + portworxVolume        = {
+                                  + fsType   = (known after apply)
+                                  + readOnly = (known after apply)
+                                  + volumeID = (known after apply)
+                                }
+                              + projected             = {
+                                  + defaultMode = (known after apply)
+                                  + sources     = (known after apply)
+                                }
+                              + quobyte               = {
+                                  + group    = (known after apply)
+                                  + readOnly = (known after apply)
+                                  + registry = (known after apply)
+                                  + tenant   = (known after apply)
+                                  + user     = (known after apply)
+                                  + volume   = (known after apply)
+                                }
+                              + rbd                   = {
+                                  + fsType    = (known after apply)
+                                  + image     = (known after apply)
+                                  + keyring   = (known after apply)
+                                  + monitors  = (known after apply)
+                                  + pool      = (known after apply)
+                                  + readOnly  = (known after apply)
+                                  + secretRef = {
+                                      + name = (known after apply)
+                                    }
+                                  + user      = (known after apply)
+                                }
+                              + scaleIO               = {
+                                  + fsType           = (known after apply)
+                                  + gateway          = (known after apply)
+                                  + protectionDomain = (known after apply)
+                                  + readOnly         = (known after apply)
+                                  + secretRef        = {
+                                      + name = (known after apply)
+                                    }
+                                  + sslEnabled       = (known after apply)
+                                  + storageMode      = (known after apply)
+                                  + storagePool      = (known after apply)
+                                  + system           = (known after apply)
+                                  + volumeName       = (known after apply)
+                                }
+                              + secret                = {
+                                  + defaultMode = (known after apply)
+                                  + items       = (known after apply)
+                                  + optional    = (known after apply)
+                                  + secretName  = (known after apply)
+                                }
+                              + storageos             = {
+                                  + fsType          = (known after apply)
+                                  + readOnly        = (known after apply)
+                                  + secretRef       = {
+                                      + name = (known after apply)
+                                    }
+                                  + volumeName      = (known after apply)
+                                  + volumeNamespace = (known after apply)
+                                }
+                              + vsphereVolume         = {
+                                  + fsType            = (known after apply)
+                                  + storagePolicyID   = (known after apply)
+                                  + storagePolicyName = (known after apply)
+                                  + volumePath        = (known after apply)
+                                }
+                            },
+                        ]
+                    }
+                }
+            }
+        }
+    }
+
+  # kubernetes_manifest.alert_sink["Service/pv-alert-sink"] will be created
+  + resource "kubernetes_manifest" "alert_sink" {
+      + manifest = {
+          + apiVersion = "v1"
+          + kind       = "Service"
+          + metadata   = {
+              + name      = "pv-alert-sink"
+              + namespace = "pv-monitoring"
+            }
+          + spec       = {
+              + ports    = [
+                  + {
+                      + port = 8080
+                    },
+                ]
+              + selector = {
+                  + app = "pv-alert-sink"
+                }
+            }
+        }
+      + object   = {
+          + apiVersion = "v1"
+          + kind       = "Service"
+          + metadata   = {
+              + annotations                = (known after apply)
+              + creationTimestamp          = (known after apply)
+              + deletionGracePeriodSeconds = (known after apply)
+              + deletionTimestamp          = (known after apply)
+              + finalizers                 = (known after apply)
+              + generateName               = (known after apply)
+              + generation                 = (known after apply)
+              + labels                     = (known after apply)
+              + managedFields              = (known after apply)
+              + name                       = "pv-alert-sink"
+              + namespace                  = "pv-monitoring"
+              + ownerReferences            = (known after apply)
+              + resourceVersion            = (known after apply)
+              + selfLink                   = (known after apply)
+              + uid                        = (known after apply)
+            }
+          + spec       = {
+              + allocateLoadBalancerNodePorts = (known after apply)
+              + clusterIP                     = (known after apply)
+              + clusterIPs                    = (known after apply)
+              + externalIPs                   = (known after apply)
+              + externalName                  = (known after apply)
+              + externalTrafficPolicy         = (known after apply)
+              + healthCheckNodePort           = (known after apply)
+              + internalTrafficPolicy         = (known after apply)
+              + ipFamilies                    = (known after apply)
+              + ipFamilyPolicy                = (known after apply)
+              + loadBalancerClass             = (known after apply)
+              + loadBalancerIP                = (known after apply)
+              + loadBalancerSourceRanges      = (known after apply)
+              + ports                         = [
+                  + {
+                      + appProtocol = (known after apply)
+                      + name        = (known after apply)
+                      + nodePort    = (known after apply)
+                      + port        = 8080
+                      + protocol    = (known after apply)
+                      + targetPort  = (known after apply)
+                    },
+                ]
+              + publishNotReadyAddresses      = (known after apply)
+              + selector                      = {
+                  + app = "pv-alert-sink"
+                }
+              + sessionAffinity               = (known after apply)
+              + sessionAffinityConfig         = {
+                  + clientIP = {
+                      + timeoutSeconds = (known after apply)
+                    }
+                }
+              + trafficDistribution           = (known after apply)
+              + type                          = (known after apply)
+            }
+        }
+    }
+
+  # kubernetes_namespace_v1.app will be created
+  + resource "kubernetes_namespace_v1" "app" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "app.kubernetes.io/part-of"          = "shortlink-platform"
+              + "owner"                              = "pv"
+              + "pod-security.kubernetes.io/enforce" = "restricted"
+              + "pod-security.kubernetes.io/warn"    = "restricted"
+            }
+          + name             = "pv-shortlink"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # kubernetes_namespace_v1.monitoring will be created
+  + resource "kubernetes_namespace_v1" "monitoring" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "app.kubernetes.io/part-of"       = "shortlink-platform"
+              + "owner"                           = "pv"
+              + "pod-security.kubernetes.io/warn" = "baseline"
+            }
+          + name             = "pv-monitoring"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # kubernetes_resource_quota_v1.app will be created
+  + resource "kubernetes_resource_quota_v1" "app" {
+      + id = (known after apply)
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "pv-shortlink-quota"
+          + namespace        = "pv-shortlink"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+
+      + spec {
+          + hard = {
+              + "limits.cpu"             = "6"
+              + "limits.memory"          = "4Gi"
+              + "persistentvolumeclaims" = "4"
+              + "pods"                   = "25"
+              + "requests.cpu"           = "2"
+              + "requests.memory"        = "2Gi"
+              + "requests.storage"       = "6Gi"
+              + "services.loadbalancers" = "2"
+            }
+        }
+    }
+
+  # kubernetes_secret_v1.db will be created
+  + resource "kubernetes_secret_v1" "db" {
+      + binary_data_wo                 = (write-only attribute)
+      + data                           = (sensitive value)
+      + data_wo                        = (write-only attribute)
+      + id                             = (known after apply)
+      + type                           = "Opaque"
+      + wait_for_service_account_token = true
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "app.kubernetes.io/part-of" = "shortlink-platform"
+              + "owner"                     = "pv"
+            }
+          + name             = "shortlink-db"
+          + namespace        = "pv-shortlink"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # kubernetes_secret_v1.grafana_admin will be created
+  + resource "kubernetes_secret_v1" "grafana_admin" {
+      + binary_data_wo                 = (write-only attribute)
+      + data                           = (sensitive value)
+      + data_wo                        = (write-only attribute)
+      + id                             = (known after apply)
+      + type                           = "Opaque"
+      + wait_for_service_account_token = true
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "pv-grafana-admin"
+          + namespace        = "pv-monitoring"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # random_password.db will be created
+  + resource "random_password" "db" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 32
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # random_password.grafana will be created
+  + resource "random_password" "grafana" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 24
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+Plan: 15 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + db_secret = "pv-shortlink/shortlink-db"
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: pv.tfplan
+
+To perform exactly these actions, run the following command to apply:
+    tofu apply "pv.tfplan"
+[exit 0]

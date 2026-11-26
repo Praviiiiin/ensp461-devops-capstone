@@ -1,0 +1,116 @@
+
+# 2026-11-26 13:05:21 IST
+$ cd infra/terraform && tofu apply -no-color pv.tfplan
+random_password.grafana: Creating...
+random_password.db: Creating...
+random_password.db: Creation complete after 0s [id=none]
+random_password.grafana: Creation complete after 0s [id=none]
+kubernetes_namespace_v1.monitoring: Creating...
+kubernetes_namespace_v1.app: Creating...
+kubernetes_namespace_v1.monitoring: Creation complete after 0s [id=pv-monitoring]
+kubernetes_namespace_v1.app: Creation complete after 0s [id=pv-shortlink]
+kubernetes_resource_quota_v1.app: Creating...
+kubernetes_secret_v1.grafana_admin: Creating...
+kubernetes_limit_range_v1.app: Creating...
+kubernetes_secret_v1.db: Creating...
+kubernetes_secret_v1.grafana_admin: Creation complete after 0s [id=pv-monitoring/pv-grafana-admin]
+kubernetes_secret_v1.db: Creation complete after 0s [id=pv-shortlink/shortlink-db]
+kubernetes_limit_range_v1.app: Creation complete after 0s [id=pv-shortlink/pv-shortlink-defaults]
+kubernetes_resource_quota_v1.app: Creation complete after 0s [id=pv-shortlink/pv-shortlink-quota]
+kubernetes_manifest.alert_sink["ConfigMap/pv-alert-sink"]: Creating...
+kubernetes_manifest.alert_sink["Service/pv-alert-sink"]: Creating...
+kubernetes_manifest.alert_sink["Deployment/pv-alert-sink"]: Creating...
+kubernetes_manifest.alert_sink["ConfigMap/pv-alert-sink"]: Creation complete after 1s
+kubernetes_manifest.alert_sink["Deployment/pv-alert-sink"]: Creation complete after 0s
+kubernetes_manifest.alert_sink["Service/pv-alert-sink"]: Creation complete after 0s
+helm_release.loki: Creating...
+helm_release.prometheus: Creating...
+helm_release.loki: Still creating... [10s elapsed]
+helm_release.prometheus: Still creating... [10s elapsed]
+helm_release.loki: Still creating... [20s elapsed]
+helm_release.prometheus: Still creating... [20s elapsed]
+helm_release.loki: Still creating... [30s elapsed]
+helm_release.prometheus: Still creating... [30s elapsed]
+helm_release.loki: Still creating... [40s elapsed]
+helm_release.prometheus: Still creating... [40s elapsed]
+helm_release.loki: Still creating... [50s elapsed]
+helm_release.prometheus: Still creating... [50s elapsed]
+helm_release.loki: Still creating... [1m0s elapsed]
+helm_release.prometheus: Still creating... [1m0s elapsed]
+helm_release.loki: Still creating... [1m10s elapsed]
+helm_release.prometheus: Still creating... [1m10s elapsed]
+helm_release.loki: Creation complete after 1m17s [id=pv-loki]
+helm_release.fluent_bit: Creating...
+helm_release.prometheus: Still creating... [1m20s elapsed]
+helm_release.fluent_bit: Creation complete after 6s [id=pv-fluent-bit]
+helm_release.prometheus: Still creating... [1m30s elapsed]
+helm_release.prometheus: Still creating... [1m40s elapsed]
+helm_release.prometheus: Still creating... [1m50s elapsed]
+helm_release.prometheus: Still creating... [2m0s elapsed]
+helm_release.prometheus: Still creating... [2m10s elapsed]
+helm_release.prometheus: Still creating... [2m20s elapsed]
+helm_release.prometheus: Still creating... [2m30s elapsed]
+helm_release.prometheus: Still creating... [2m40s elapsed]
+helm_release.prometheus: Still creating... [2m50s elapsed]
+helm_release.prometheus: Still creating... [3m0s elapsed]
+helm_release.prometheus: Still creating... [3m10s elapsed]
+helm_release.prometheus: Still creating... [3m20s elapsed]
+helm_release.prometheus: Still creating... [3m30s elapsed]
+helm_release.prometheus: Still creating... [3m40s elapsed]
+helm_release.prometheus: Still creating... [3m50s elapsed]
+helm_release.prometheus: Still creating... [4m0s elapsed]
+helm_release.prometheus: Still creating... [4m10s elapsed]
+helm_release.prometheus: Still creating... [4m20s elapsed]
+helm_release.prometheus: Still creating... [4m30s elapsed]
+helm_release.prometheus: Still creating... [4m40s elapsed]
+helm_release.prometheus: Still creating... [4m50s elapsed]
+helm_release.prometheus: Still creating... [5m0s elapsed]
+helm_release.prometheus: Still creating... [5m10s elapsed]
+helm_release.prometheus: Still creating... [5m20s elapsed]
+helm_release.prometheus: Still creating... [5m30s elapsed]
+helm_release.prometheus: Still creating... [5m40s elapsed]
+helm_release.prometheus: Still creating... [5m50s elapsed]
+helm_release.prometheus: Still creating... [6m0s elapsed]
+helm_release.prometheus: Still creating... [6m10s elapsed]
+helm_release.prometheus: Still creating... [6m20s elapsed]
+helm_release.prometheus: Still creating... [6m30s elapsed]
+helm_release.prometheus: Still creating... [6m40s elapsed]
+helm_release.prometheus: Still creating... [6m50s elapsed]
+helm_release.prometheus: Still creating... [7m0s elapsed]
+helm_release.prometheus: Still creating... [7m10s elapsed]
+helm_release.prometheus: Still creating... [7m20s elapsed]
+helm_release.prometheus: Still creating... [7m30s elapsed]
+helm_release.prometheus: Still creating... [7m40s elapsed]
+helm_release.prometheus: Still creating... [7m50s elapsed]
+helm_release.prometheus: Still creating... [8m0s elapsed]
+helm_release.prometheus: Still creating... [8m10s elapsed]
+helm_release.prometheus: Still creating... [8m20s elapsed]
+helm_release.prometheus: Still creating... [8m30s elapsed]
+helm_release.prometheus: Still creating... [8m40s elapsed]
+helm_release.prometheus: Still creating... [8m50s elapsed]
+helm_release.prometheus: Still creating... [9m0s elapsed]
+helm_release.prometheus: Still creating... [9m10s elapsed]
+helm_release.prometheus: Still creating... [9m20s elapsed]
+helm_release.prometheus: Still creating... [9m30s elapsed]
+helm_release.prometheus: Still creating... [9m40s elapsed]
+helm_release.prometheus: Still creating... [9m50s elapsed]
+helm_release.prometheus: Still creating... [10m0s elapsed]
+
+Warning: Helm release created with warnings
+
+  with helm_release.prometheus,
+  on main.tf line 131, in resource "helm_release" "prometheus":
+ 131: resource "helm_release" "prometheus" {
+
+Helm release "pv-prometheus" was created but has a failed status. Use the
+`helm` command to investigate the error, correct it, then run Terraform
+again.
+
+Error: Helm release error
+
+  with helm_release.prometheus,
+  on main.tf line 131, in resource "helm_release" "prometheus":
+ 131: resource "helm_release" "prometheus" {
+
+context deadline exceeded
+[exit 1]

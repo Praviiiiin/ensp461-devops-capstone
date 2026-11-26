@@ -1,0 +1,17 @@
+
+# 2026-11-26 14:29:39 IST
+$ kubectl get clusterrole,clusterrolebinding -l "app.kubernetes.io/instance in (pv-prometheus,pv-grafana,pv-loki,pv-fluent-bit)" -o name; kubectl get clusterrole -o name | grep -i "pv-"
+clusterrole.rbac.authorization.k8s.io/pv-fluent-bit
+clusterrole.rbac.authorization.k8s.io/pv-loki-clusterrole
+clusterrole.rbac.authorization.k8s.io/pv-prometheus-kube-state-metrics
+clusterrole.rbac.authorization.k8s.io/pv-prometheus-server
+clusterrolebinding.rbac.authorization.k8s.io/pv-fluent-bit
+clusterrolebinding.rbac.authorization.k8s.io/pv-loki-clusterrolebinding
+clusterrolebinding.rbac.authorization.k8s.io/pv-prometheus-kube-state-metrics
+clusterrolebinding.rbac.authorization.k8s.io/pv-prometheus-server
+clusterrole.rbac.authorization.k8s.io/pv-fluent-bit
+clusterrole.rbac.authorization.k8s.io/pv-loki-clusterrole
+clusterrole.rbac.authorization.k8s.io/pv-prometheus-kube-state-metrics
+clusterrole.rbac.authorization.k8s.io/pv-prometheus-server
+clusterrole.rbac.authorization.k8s.io/system:controller:pv-protection-controller
+[exit 0]

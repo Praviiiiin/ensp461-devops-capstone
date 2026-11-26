@@ -1,0 +1,12 @@
+
+# 2026-11-26 13:44:58 IST
+$ AS=system:serviceaccount:pv-shortlink:pv-deployer; for c in "patch deployment/shortlink-green" "patch service/shortlink" "delete deployment/shortlink-green" "get secrets" "patch statefulset/shortlink-db" "create deployments" "list pods"; do printf "%-48s %s\n" "pv-shortlink: can-i $c" "$(kubectl auth can-i $c -n pv-shortlink --as=$AS 2>&1)"; done; printf "%-48s %s\n" "pv-monitoring: can-i patch deployment/pv-grafana" "$(kubectl auth can-i patch deployment/pv-grafana -n pv-monitoring --as=$AS 2>&1)"
+pv-shortlink: can-i patch deployment/shortlink-green yes
+pv-shortlink: can-i patch service/shortlink      yes
+pv-shortlink: can-i delete deployment/shortlink-green no
+pv-shortlink: can-i get secrets                  no
+pv-shortlink: can-i patch statefulset/shortlink-db no
+pv-shortlink: can-i create deployments           no
+pv-shortlink: can-i list pods                    yes
+pv-monitoring: can-i patch deployment/pv-grafana no
+[exit 0]

@@ -1,0 +1,26 @@
+
+# 2026-11-26 14:16:03 IST
+$ kubectl -n pv-shortlink get hpa; kubectl -n pv-shortlink describe hpa shortlink-green | sed -n "/Events/,\$p"; kubectl -n pv-shortlink describe hpa shortlink-blue | sed -n "/Events/,\$p"; kubectl top pods -n pv-shortlink
+NAME              REFERENCE                    TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+shortlink-blue    Deployment/shortlink-blue    cpu: <unknown>/60%   2         5         0          68m
+shortlink-green   Deployment/shortlink-green   cpu: 8%/60%          2         5         2          68m
+Events:
+  Type     Reason                        Age                  From                       Message
+  ----     ------                        ----                 ----                       -------
+  Normal   SuccessfulRescale             17m                  horizontal-pod-autoscaler  New size: 3; reason: cpu resource utilization (percentage of request) above target
+  Warning  FailedGetResourceMetric       8m7s (x2 over 18m)   horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  8m7s (x2 over 18m)   horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedGetResourceMetric       7m52s                horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  7m52s                horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Normal   SuccessfulRescale             6m52s (x2 over 17m)  horizontal-pod-autoscaler  New size: 5; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             50s                  horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+Events:
+  Type    Reason             Age                 From                       Message
+  ----    ------             ----                ----                       -------
+  Normal  SuccessfulRescale  16m (x2 over 19m)   horizontal-pod-autoscaler  New size: 5; reason: cpu resource utilization (percentage of request) above target
+  Normal  SuccessfulRescale  6m7s (x2 over 16m)  horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+NAME                               CPU(cores)   MEMORY(bytes)   
+shortlink-db-0                     15m          74Mi            
+shortlink-green-6945cf6957-8dsws   4m           50Mi            
+shortlink-green-6945cf6957-p9rpp   4m           51Mi            
+[exit 0]

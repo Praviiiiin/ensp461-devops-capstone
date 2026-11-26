@@ -1,0 +1,14 @@
+
+# 2026-11-26 12:55:03 IST
+$ scripts/pipeline.sh
+pipeline for commit 159bd47, image shortlink:159bd47
+::group:: stage lint
+All checks passed!
+5 files already formatted
+::endgroup:: lint passed
+::group:: stage unit-tests
+error: File not found: `app/requirements.txt`
+::error:: stage unit-tests failed - release blocked
+PASS  lint (0s)
+FAIL  unit-tests (0s)
+[exit 1]

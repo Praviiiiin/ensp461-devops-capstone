@@ -1,0 +1,25 @@
+
+# 2026-11-26 13:07:40 IST
+$ kubectl apply -k k8s
+serviceaccount/pv-deployer created
+role.rbac.authorization.k8s.io/pv-deployer created
+rolebinding.rbac.authorization.k8s.io/pv-deployer created
+configmap/shortlink-config created
+service/shortlink created
+service/shortlink-db created
+service/shortlink-preview created
+persistentvolumeclaim/shortlink-backups created
+deployment.apps/shortlink-blue created
+deployment.apps/shortlink-green created
+statefulset.apps/shortlink-db created
+cronjob.batch/shortlink-db-backup created
+poddisruptionbudget.policy/shortlink-blue created
+poddisruptionbudget.policy/shortlink-green created
+horizontalpodautoscaler.autoscaling/shortlink-blue created
+horizontalpodautoscaler.autoscaling/shortlink-green created
+networkpolicy.networking.k8s.io/allow-dns-egress created
+networkpolicy.networking.k8s.io/db-clients created
+networkpolicy.networking.k8s.io/default-deny-all created
+networkpolicy.networking.k8s.io/shortlink-app created
+networkpolicy.networking.k8s.io/shortlink-db created
+[exit 0]

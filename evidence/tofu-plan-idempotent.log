@@ -1,0 +1,51 @@
+
+# 2026-11-26 13:45:42 IST
+$ cd infra/terraform && time tofu plan -no-color -detailed-exitcode
+random_password.grafana: Refreshing state... [id=none]
+random_password.db: Refreshing state... [id=none]
+kubernetes_namespace_v1.monitoring: Refreshing state... [id=pv-monitoring]
+kubernetes_namespace_v1.app: Refreshing state... [id=pv-shortlink]
+kubernetes_secret_v1.grafana_admin: Refreshing state... [id=pv-monitoring/pv-grafana-admin]
+kubernetes_secret_v1.db: Refreshing state... [id=pv-shortlink/shortlink-db]
+kubernetes_limit_range_v1.app: Refreshing state... [id=pv-shortlink/pv-shortlink-defaults]
+kubernetes_resource_quota_v1.app: Refreshing state... [id=pv-shortlink/pv-shortlink-quota]
+helm_release.loki: Refreshing state... [id=pv-loki]
+helm_release.prometheus: Refreshing state... [id=pv-prometheus]
+helm_release.fluent_bit: Refreshing state... [id=pv-fluent-bit]
+helm_release.grafana: Refreshing state... [id=pv-grafana]
+kubernetes_manifest.alert_sink["ConfigMap/pv-alert-sink"]: Refreshing state...
+kubernetes_manifest.alert_sink["Service/pv-alert-sink"]: Refreshing state...
+kubernetes_manifest.alert_sink["Deployment/pv-alert-sink"]: Refreshing state...
+
+No changes. Your infrastructure matches the configuration.
+
+real	0m2.026s
+user	0m1.752s
+sys	0m0.534s
+[exit 0]
+
+# 2026-11-26 14:30:18 IST
+$ cd infra/terraform && time tofu plan -no-color -detailed-exitcode; echo "detailed-exitcode=$?"
+kubernetes_namespace_v1.app: Refreshing state... [id=pv-shortlink]
+kubernetes_namespace_v1.monitoring: Refreshing state... [id=pv-monitoring]
+kubernetes_resource_quota_v1.app: Refreshing state... [id=pv-shortlink/pv-shortlink-quota]
+kubernetes_limit_range_v1.app: Refreshing state... [id=pv-shortlink/pv-shortlink-defaults]
+helm_release.loki: Refreshing state... [id=pv-loki]
+helm_release.prometheus: Refreshing state... [id=pv-prometheus]
+random_password.db: Refreshing state... [id=none]
+random_password.grafana: Refreshing state... [id=none]
+kubernetes_secret_v1.db: Refreshing state... [id=pv-shortlink/shortlink-db]
+kubernetes_secret_v1.grafana_admin: Refreshing state... [id=pv-monitoring/pv-grafana-admin]
+helm_release.fluent_bit: Refreshing state... [id=pv-fluent-bit]
+helm_release.grafana: Refreshing state... [id=pv-grafana]
+kubernetes_manifest.alert_sink["ConfigMap/pv-alert-sink"]: Refreshing state...
+kubernetes_manifest.alert_sink["Service/pv-alert-sink"]: Refreshing state...
+kubernetes_manifest.alert_sink["Deployment/pv-alert-sink"]: Refreshing state...
+
+No changes. Your infrastructure matches the configuration.
+
+real	0m1.821s
+user	0m1.859s
+sys	0m0.500s
+detailed-exitcode=0
+[exit 0]

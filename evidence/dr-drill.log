@@ -1,0 +1,23 @@
+
+# 2026-11-26 14:23:12 IST
+$ scripts/dr-drill.sh
+sample link 3bbruoM -> HTTP 302
+== 1. take a verified backup now (same template as the CronJob)
+job.batch/pv-manual-backup-1795683193 created
+job.batch/pv-manual-backup-1795683193 condition met
+backup ok file=/backups/shortlink-20261126T085314Z.dump bytes=5079 rows_at_dump=186
+removed '/backups/shortlink-20261126T074506Z.dump'
+fingerprint before: 186 rows, md5 4a535d9ddf6225bd66c252c2a1ffe620
+== 2. disaster: DROP TABLE links
+DROP TABLE
+app after disaster: redirect HTTP 500, stats HTTP 500
+== 3. restore from the newest dump
+job.batch/shortlink-db-restore-1795683200 created
+job.batch/shortlink-db-restore-1795683200 condition met
+restoring /backups/shortlink-20261126T085314Z.dump
+restored rows=186
+fingerprint after:  186 rows, md5 4a535d9ddf6225bd66c252c2a1ffe620
+VERIFY OK: data identical to the backup
+sample link 3bbruoM -> HTTP 302
+RTO (restore start -> first good redirect): 8.2 s
+[exit 0]

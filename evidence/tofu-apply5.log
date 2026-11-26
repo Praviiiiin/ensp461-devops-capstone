@@ -1,0 +1,609 @@
+
+# 2026-11-26 13:46:33 IST
+$ cd infra/terraform && tofu apply -no-color -auto-approve
+random_password.db: Refreshing state... [id=none]
+random_password.grafana: Refreshing state... [id=none]
+kubernetes_namespace_v1.monitoring: Refreshing state... [id=pv-monitoring]
+kubernetes_namespace_v1.app: Refreshing state... [id=pv-shortlink]
+kubernetes_resource_quota_v1.app: Refreshing state... [id=pv-shortlink/pv-shortlink-quota]
+kubernetes_limit_range_v1.app: Refreshing state... [id=pv-shortlink/pv-shortlink-defaults]
+kubernetes_secret_v1.db: Refreshing state... [id=pv-shortlink/shortlink-db]
+kubernetes_secret_v1.grafana_admin: Refreshing state... [id=pv-monitoring/pv-grafana-admin]
+helm_release.loki: Refreshing state... [id=pv-loki]
+helm_release.prometheus: Refreshing state... [id=pv-prometheus]
+helm_release.fluent_bit: Refreshing state... [id=pv-fluent-bit]
+helm_release.grafana: Refreshing state... [id=pv-grafana]
+kubernetes_manifest.alert_sink["Service/pv-alert-sink"]: Refreshing state...
+kubernetes_manifest.alert_sink["ConfigMap/pv-alert-sink"]: Refreshing state...
+kubernetes_manifest.alert_sink["Deployment/pv-alert-sink"]: Refreshing state...
+
+OpenTofu used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place (current -> planned)
+
+OpenTofu will perform the following actions:
+
+  # helm_release.prometheus will be updated in-place
+  ~ resource "helm_release" "prometheus" {
+      ~ id                         = "pv-prometheus" -> (known after apply)
+      ~ metadata                   = {
+          ~ app_version    = "v3.16.0" -> (known after apply)
+          ~ chart          = "prometheus" -> (known after apply)
+          ~ first_deployed = 1795680091 -> (known after apply)
+          ~ last_deployed  = 1795680890 -> (known after apply)
+          ~ name           = "pv-prometheus" -> (known after apply)
+          ~ namespace      = "pv-monitoring" -> (known after apply)
+          ~ notes          = <<-EOT
+                1. Get the application URL by running these commands:
+                     NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+                           You can watch the status of by running 'kubectl get --namespace pv-monitoring svc -w pv-prometheus-alertmanager'
+                  export SERVICE_IP=$(kubectl get svc --namespace pv-monitoring pv-prometheus-alertmanager --template "{{ range (index .status.loadBalancer.ingress 0) }}{{.}}{{ end }}")
+                  echo http://$SERVICE_IP:19093
+                
+                The Prometheus server can be accessed via port 19090 on the following DNS name from within your cluster:
+                pv-prometheus-server.pv-monitoring.svc.cluster.local
+                
+                
+                Get the Prometheus server URL by running these commands in the same shell:
+                  NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+                        You can watch the status of by running 'kubectl get svc --namespace pv-monitoring -w pv-prometheus-server'
+                
+                  export SERVICE_IP=$(kubectl get svc --namespace pv-monitoring pv-prometheus-server -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+                  echo http://$SERVICE_IP:19090
+                
+                Prometheus alertmanager can be accessed via port 19093 on the following DNS name from within your cluster:
+                pv-prometheus-alertmanager.pv-monitoring.svc.cluster.local
+                
+                
+                Get the Alertmanager URL by running these commands in the same shell:
+                  NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+                        You can watch the status of by running 'kubectl get svc --namespace pv-monitoring -w pv-prometheus-alertmanager'
+                
+                  export SERVICE_IP=$(kubectl get svc --namespace pv-monitoring pv-prometheus-alertmanager -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+                  echo http://$SERVICE_IP:19093
+                
+                
+                
+                For more information on running Prometheus, visit:
+                https://prometheus.io/
+                
+                kube-state-metrics is a simple service that listens to the Kubernetes API server and generates metrics about the state of the objects.
+                The exposed metrics can be found here:
+                https://github.com/kubernetes/kube-state-metrics/blob/master/docs/README.md#exposed-metrics
+                
+                The metrics are exported on the HTTP endpoint /metrics on the listening port.
+                In your case, pv-prometheus-kube-state-metrics.pv-monitoring.svc.cluster.local:8080/metrics
+                
+                They are served either as plaintext or protobuf depending on the Accept header.
+                They are designed to be consumed either by Prometheus itself or by a scraper that is compatible with scraping a Prometheus client endpoint.
+            EOT -> (known after apply)
+          ~ revision       = 2 -> (known after apply)
+          ~ values         = jsonencode(
+                {
+                  - alertmanager             = {
+                      - config      = {
+                          - global    = {
+                              - resolve_timeout = "2m"
+                            }
+                          - receivers = [
+                              - {
+                                  - name            = "alert-sink"
+                                  - webhook_configs = [
+                                      - {
+                                          - send_resolved = true
+                                          - url           = "http://pv-alert-sink.pv-monitoring.svc:8080/alerts"
+                                        },
+                                    ]
+                                },
+                            ]
+                          - route     = {
+                              - group_by        = [
+                                  - "alertname",
+                                  - "colour",
+                                ]
+                              - group_interval  = "30s"
+                              - group_wait      = "10s"
+                              - receiver        = "alert-sink"
+                              - repeat_interval = "30m"
+                            }
+                        }
+                      - enabled     = true
+                      - persistence = {
+                          - size = "256Mi"
+                        }
+                      - resources   = {
+                          - limits   = {
+                              - memory = "128Mi"
+                            }
+                          - requests = {
+                              - cpu    = "10m"
+                              - memory = "32Mi"
+                            }
+                        }
+                      - service     = {
+                          - port = 19093
+                          - type = "LoadBalancer"
+                        }
+                    }
+                  - configmapReload          = {
+                      - prometheus = {
+                          - resources = {
+                              - requests = {
+                                  - cpu    = "5m"
+                                  - memory = "16Mi"
+                                }
+                            }
+                        }
+                    }
+                  - kube-state-metrics       = {
+                      - enabled    = true
+                      - namespaces = "pv-shortlink,pv-monitoring"
+                      - resources  = {
+                          - limits   = {
+                              - memory = "128Mi"
+                            }
+                          - requests = {
+                              - cpu    = "10m"
+                              - memory = "32Mi"
+                            }
+                        }
+                    }
+                  - prometheus-node-exporter = {
+                      - enabled = false
+                    }
+                  - prometheus-pushgateway   = {
+                      - enabled = false
+                    }
+                  - server                   = {
+                      - containerSecurityContext = {
+                          - allowPrivilegeEscalation = false
+                          - capabilities             = {
+                              - drop = [
+                                  - "ALL",
+                                ]
+                            }
+                          - readOnlyRootFilesystem   = true
+                        }
+                      - global                   = {
+                          - evaluation_interval = "5s"
+                          - scrape_interval     = "5s"
+                          - scrape_timeout      = "4s"
+                        }
+                      - persistentVolume         = {
+                          - size = "2Gi"
+                        }
+                      - resources                = {
+                          - limits   = {
+                              - memory = "768Mi"
+                            }
+                          - requests = {
+                              - cpu    = "100m"
+                              - memory = "256Mi"
+                            }
+                        }
+                      - retention                = "3d"
+                      - securityContext          = {
+                          - fsGroup        = 65534
+                          - runAsGroup     = 65534
+                          - runAsNonRoot   = true
+                          - runAsUser      = 65534
+                          - seccompProfile = {
+                              - type = "RuntimeDefault"
+                            }
+                        }
+                      - service                  = {
+                          - servicePort = 19090
+                          - type        = "LoadBalancer"
+                        }
+                    }
+                  - serverFiles              = {
+                      - "alerting_rules.yml" = {
+                          - groups = [
+                              - {
+                                  - name  = "shortlink"
+                                  - rules = [
+                                      - {
+                                          - alert       = "ShortLinkHighErrorRate"
+                                          - annotations = {
+                                              - summary = "ShortLink {{ $labels.colour }} ({{ $labels.version }}) 5xx ratio {{ $value | humanizePercentage }}"
+                                            }
+                                          - expr        = <<-EOT
+                                                sum by (colour, version) (rate(shortlink_http_requests_total{status=~"5..",route!~"/healthz|/readyz|/metrics"}[1m]))
+                                                  / sum by (colour, version) (rate(shortlink_http_requests_total{route!~"/healthz|/readyz|/metrics"}[1m])) > 0.05
+                                            EOT
+                                          - for         = "30s"
+                                          - labels      = {
+                                              - severity = "critical"
+                                            }
+                                        },
+                                      - {
+                                          - alert       = "ShortLinkHighLatency"
+                                          - annotations = {
+                                              - summary = "ShortLink {{ $labels.colour }} p95 latency {{ $value | humanizeDuration }}"
+                                            }
+                                          - expr        = <<-EOT
+                                                histogram_quantile(0.95, sum by (le, colour, version) (rate(shortlink_http_request_duration_seconds_bucket{route!~"/healthz|/readyz|/metrics"}[1m]))) > 0.3
+                                            EOT
+                                          - for         = "1m"
+                                          - labels      = {
+                                              - severity = "warning"
+                                            }
+                                        },
+                                      - {
+                                          - alert       = "ShortLinkTargetDown"
+                                          - annotations = {
+                                              - summary = "Scrape target {{ $labels.pod }} is down"
+                                            }
+                                          - expr        = "up{job=~\"kubernetes-pods|kube-state-metrics\"} == 0"
+                                          - for         = "30s"
+                                          - labels      = {
+                                              - severity = "critical"
+                                            }
+                                        },
+                                      - {
+                                          - alert       = "ShortLinkPodsNotReady"
+                                          - annotations = {
+                                              - summary = "Pod {{ $labels.pod }} not ready for 1m"
+                                            }
+                                          - expr        = <<-EOT
+                                                sum by (namespace, pod) (kube_pod_status_ready{namespace="pv-shortlink", condition="false"})
+                                                  * on (namespace, pod) group_left () (kube_pod_status_phase{phase="Running"} == 1) > 0
+                                            EOT
+                                          - for         = "1m"
+                                          - labels      = {
+                                              - severity = "warning"
+                                            }
+                                        },
+                                      - {
+                                          - alert       = "ShortLinkDatabaseDown"
+                                          - annotations = {
+                                              - summary = "PostgreSQL exporter reports the database down"
+                                            }
+                                          - expr        = "pg_up{namespace=\"pv-shortlink\"} == 0 or absent(pg_up{namespace=\"pv-shortlink\"})"
+                                          - for         = "30s"
+                                          - labels      = {
+                                              - severity = "critical"
+                                            }
+                                        },
+                                    ]
+                                },
+                            ]
+                        }
+                      - "prometheus.yml"     = {
+                          - scrape_configs = [
+                              - {
+                                  - job_name       = "prometheus"
+                                  - static_configs = [
+                                      - {
+                                          - targets = [
+                                              - "localhost:9090",
+                                            ]
+                                        },
+                                    ]
+                                },
+                              - {
+                                  - job_name              = "kubernetes-pods"
+                                  - kubernetes_sd_configs = [
+                                      - {
+                                          - namespaces = {
+                                              - names = [
+                                                  - "pv-shortlink",
+                                                ]
+                                            }
+                                          - role       = "pod"
+                                        },
+                                    ]
+                                  - relabel_configs       = [
+                                      - {
+                                          - action        = "keep"
+                                          - regex         = "true"
+                                          - source_labels = [
+                                              - "__meta_kubernetes_pod_annotation_prometheus_io_scrape",
+                                            ]
+                                        },
+                                      - {
+                                          - action        = "keep"
+                                          - regex         = "Running"
+                                          - source_labels = [
+                                              - "__meta_kubernetes_pod_phase",
+                                            ]
+                                        },
+                                      - {
+                                          - action        = "replace"
+                                          - regex         = "([^:]+)(?::\\d+)?;(\\d+)"
+                                          - replacement   = "$1:$2"
+                                          - source_labels = [
+                                              - "__address__",
+                                              - "__meta_kubernetes_pod_annotation_prometheus_io_port",
+                                            ]
+                                          - target_label  = "__address__"
+                                        },
+                                      - {
+                                          - action        = "replace"
+                                          - regex         = "(.+)"
+                                          - source_labels = [
+                                              - "__meta_kubernetes_pod_annotation_prometheus_io_path",
+                                            ]
+                                          - target_label  = "__metrics_path__"
+                                        },
+                                      - {
+                                          - action = "labelmap"
+                                          - regex  = "__meta_kubernetes_pod_label_(app|colour)"
+                                        },
+                                      - {
+                                          - source_labels = [
+                                              - "__meta_kubernetes_namespace",
+                                            ]
+                                          - target_label  = "namespace"
+                                        },
+                                      - {
+                                          - source_labels = [
+                                              - "__meta_kubernetes_pod_name",
+                                            ]
+                                          - target_label  = "pod"
+                                        },
+                                    ]
+                                },
+                              - {
+                                  - job_name       = "kube-state-metrics"
+                                  - static_configs = [
+                                      - {
+                                          - targets = [
+                                              - "pv-prometheus-kube-state-metrics.pv-monitoring.svc:8080",
+                                            ]
+                                        },
+                                    ]
+                                },
+                              - {
+                                  - bearer_token_file      = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+                                  - job_name               = "kubernetes-cadvisor"
+                                  - kubernetes_sd_configs  = [
+                                      - {
+                                          - role = "node"
+                                        },
+                                    ]
+                                  - metric_relabel_configs = [
+                                      - {
+                                          - action        = "keep"
+                                          - regex         = "pv-.*"
+                                          - source_labels = [
+                                              - "namespace",
+                                            ]
+                                        },
+                                    ]
+                                  - relabel_configs        = [
+                                      - {
+                                          - replacement  = "kubernetes.default.svc:443"
+                                          - target_label = "__address__"
+                                        },
+                                      - {
+                                          - regex         = "(.+)"
+                                          - replacement   = "/api/v1/nodes/$1/proxy/metrics/cadvisor"
+                                          - source_labels = [
+                                              - "__meta_kubernetes_node_name",
+                                            ]
+                                          - target_label  = "__metrics_path__"
+                                        },
+                                    ]
+                                  - scheme                 = "https"
+                                  - tls_config             = {
+                                      - ca_file              = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+                                      - insecure_skip_verify = true
+                                    }
+                                },
+                            ]
+                        }
+                    }
+                }
+            ) -> (known after apply)
+          ~ version        = "30.0.1" -> (known after apply)
+        } -> (known after apply)
+        name                       = "pv-prometheus"
+      ~ set_wo                     = (write-only attribute)
+      ~ values                     = [
+          ~ <<-EOT
+                # prometheus-community/prometheus 30.0.1 - small single-node footprint, no CRDs needed.
+                server:
+                  global:
+                    scrape_interval: 5s
+                    scrape_timeout: 4s
+                    evaluation_interval: 5s
+                  retention: 3d
+                  persistentVolume:
+                    size: 2Gi
+                  resources:
+                    requests: {cpu: 100m, memory: 256Mi}
+                    limits: {memory: 768Mi}
+                  service:
+                    type: LoadBalancer
+                    servicePort: 19090
+                  securityContext:
+                    runAsUser: 65534
+                    runAsNonRoot: true
+                    runAsGroup: 65534
+                    fsGroup: 65534
+                    seccompProfile: {type: RuntimeDefault}
+                  containerSecurityContext:
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities: {drop: [ALL]}
+                alertmanager:
+                  enabled: true
+                  persistence:
+                    size: 256Mi
+                  resources:
+                    requests: {cpu: 10m, memory: 32Mi}
+                    limits: {memory: 128Mi}
+                  service:
+                    type: LoadBalancer
+                    port: 19093
+                  config:
+                    global:
+                      resolve_timeout: 2m
+                    route:
+                      receiver: alert-sink
+                      group_by: [alertname, colour]
+                      group_wait: 10s
+                      group_interval: 30s
+                      repeat_interval: 30m
+                    receivers:
+                      - name: alert-sink
+                        webhook_configs:
+                          - url: http://pv-alert-sink.pv-monitoring.svc:8080/alerts
+                            send_resolved: true
+                kube-state-metrics:
+                  enabled: true
+                  resources:
+                    requests: {cpu: 10m, memory: 32Mi}
+                    limits: {memory: 128Mi}
+                  # only watch the namespaces this project owns
+                  namespaces: "pv-shortlink,pv-monitoring"
+                prometheus-node-exporter:
+                  enabled: false
+                prometheus-pushgateway:
+                  enabled: false
+                configmapReload:
+                  prometheus:
+                    resources:
+                      requests: {cpu: 5m, memory: 16Mi}
+                # Replace the chart's cluster-wide scrape jobs: the cluster is shared, so only this
+              - # project's namespaces are scraped.
+              - serverFiles:
+              -   prometheus.yml:
+              -     scrape_configs:
+              -       - job_name: prometheus
+              -         static_configs: [{targets: ["localhost:9090"]}]
+              -       - job_name: kubernetes-pods
+              -         kubernetes_sd_configs:
+              -           - role: pod
+              -             namespaces: {names: [pv-shortlink]}
+              -         relabel_configs:
+              -           - {source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape], action: keep, regex: "true"}
+              -           - {source_labels: [__meta_kubernetes_pod_phase], action: keep, regex: Running}
+              -           - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+              -             action: replace
+              -             regex: '([^:]+)(?::\d+)?;(\d+)'
+              -             replacement: "$1:$2"
+              -             target_label: __address__
+              -           - {source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path], action: replace, regex: (.+), target_label: __metrics_path__}
+              -           - {action: labelmap, regex: __meta_kubernetes_pod_label_(app|colour)}
+              -           - {source_labels: [__meta_kubernetes_namespace], target_label: namespace}
+              -           - {source_labels: [__meta_kubernetes_pod_name], target_label: pod}
+              -       - job_name: kube-state-metrics
+              -         static_configs: [{targets: ["pv-prometheus-kube-state-metrics.pv-monitoring.svc:8080"]}]
+              -       - job_name: kubernetes-cadvisor
+              -         scheme: https
+              -         tls_config: {ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt, insecure_skip_verify: true}
+              -         bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+              -         kubernetes_sd_configs: [{role: node}]
+              -         relabel_configs:
+              -           - {target_label: __address__, replacement: kubernetes.default.svc:443}
+              -           - {source_labels: [__meta_kubernetes_node_name], regex: (.+), target_label: __metrics_path__, replacement: "/api/v1/nodes/$1/proxy/metrics/cadvisor"}
+              -         metric_relabel_configs:
+              -           - {source_labels: [namespace], action: keep, regex: "pv-.*"}
+              + # project's namespaces are scraped. (chart 30.x builds scrape_configs from this map)
+              + scrapeConfigs:
+              +   kubernetes-api-servers: {enabled: false}
+              +   kubernetes-nodes: {enabled: false}
+              +   kubernetes-nodes-cadvisor: {enabled: false}
+              +   kubernetes-service-endpoints: {enabled: false}
+              +   kubernetes-service-endpoints-slow: {enabled: false}
+              +   prometheus-pushgateway: {enabled: false}
+              +   kubernetes-services: {enabled: false}
+              +   kubernetes-pods: {enabled: false}
+              +   kubernetes-pods-slow: {enabled: false}
+              +   pv-shortlink-pods:
+              +     job_name: kubernetes-pods
+              +     kubernetes_sd_configs:
+              +       - role: pod
+              +         namespaces: {names: [pv-shortlink]}
+              +     relabel_configs:
+              +       - {source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape], action: keep, regex: "true"}
+              +       - {source_labels: [__meta_kubernetes_pod_phase], action: keep, regex: Running}
+              +       - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+              +         action: replace
+              +         regex: '([^:]+)(?::\d+)?;(\d+)'
+              +         replacement: "$1:$2"
+              +         target_label: __address__
+              +       - {source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path], action: replace, regex: (.+), target_label: __metrics_path__}
+              +       - {action: labelmap, regex: __meta_kubernetes_pod_label_(app|colour)}
+              +       - {source_labels: [__meta_kubernetes_namespace], target_label: namespace}
+              +       - {source_labels: [__meta_kubernetes_pod_name], target_label: pod}
+              +   pv-kube-state-metrics:
+              +     job_name: kube-state-metrics
+              +     static_configs: [{targets: ["pv-prometheus-kube-state-metrics.pv-monitoring.svc:8080"]}]
+              +   pv-cadvisor:
+              +     job_name: kubernetes-cadvisor
+              +     scheme: https
+              +     tls_config: {ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt, insecure_skip_verify: true}
+              +     bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+              +     kubernetes_sd_configs: [{role: node}]
+              +     relabel_configs:
+              +       - {target_label: __address__, replacement: kubernetes.default.svc:443}
+              +       - {source_labels: [__meta_kubernetes_node_name], regex: (.+), target_label: __metrics_path__, replacement: "/api/v1/nodes/$1/proxy/metrics/cadvisor"}
+              +     metric_relabel_configs:
+              +       - {source_labels: [namespace], action: keep, regex: "pv-.*"}
+            EOT,
+            <<-EOT
+                "serverFiles":
+                  "alerting_rules.yml":
+                    "groups":
+                    - "name": "shortlink"
+                      "rules":
+                      - "alert": "ShortLinkHighErrorRate"
+                        "annotations":
+                          "summary": "ShortLink {{ $labels.colour }} ({{ $labels.version }}) 5xx ratio
+                            {{ $value | humanizePercentage }}"
+                        "expr": |
+                          sum by (colour, version) (rate(shortlink_http_requests_total{status=~"5..",route!~"/healthz|/readyz|/metrics"}[1m]))
+                            / sum by (colour, version) (rate(shortlink_http_requests_total{route!~"/healthz|/readyz|/metrics"}[1m])) > 0.05
+                        "for": "30s"
+                        "labels":
+                          "severity": "critical"
+                      - "alert": "ShortLinkHighLatency"
+                        "annotations":
+                          "summary": "ShortLink {{ $labels.colour }} p95 latency {{ $value | humanizeDuration
+                            }}"
+                        "expr": |
+                          histogram_quantile(0.95, sum by (le, colour, version) (rate(shortlink_http_request_duration_seconds_bucket{route!~"/healthz|/readyz|/metrics"}[1m]))) > 0.3
+                        "for": "1m"
+                        "labels":
+                          "severity": "warning"
+                      - "alert": "ShortLinkTargetDown"
+                        "annotations":
+                          "summary": "Scrape target {{ $labels.pod }} is down"
+                        "expr": "up{job=~\"kubernetes-pods|kube-state-metrics\"} == 0"
+                        "for": "30s"
+                        "labels":
+                          "severity": "critical"
+                      - "alert": "ShortLinkPodsNotReady"
+                        "annotations":
+                          "summary": "Pod {{ $labels.pod }} not ready for 1m"
+                        "expr": |
+                          sum by (namespace, pod) (kube_pod_status_ready{namespace="pv-shortlink", condition="false"})
+                            * on (namespace, pod) group_left () (kube_pod_status_phase{phase="Running"} == 1) > 0
+                        "for": "1m"
+                        "labels":
+                          "severity": "warning"
+                      - "alert": "ShortLinkDatabaseDown"
+                        "annotations":
+                          "summary": "PostgreSQL exporter reports the database down"
+                        "expr": "pg_up{namespace=\"pv-shortlink\"} == 0 or absent(pg_up{namespace=\"pv-shortlink\"})"
+                        "for": "30s"
+                        "labels":
+                          "severity": "critical"
+            EOT,
+        ]
+        # (27 unchanged attributes hidden)
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+helm_release.prometheus: Modifying... [id=pv-prometheus]
+helm_release.prometheus: Modifications complete after 1s [id=pv-prometheus]
+
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+db_secret = "pv-shortlink/shortlink-db"
+[exit 0]

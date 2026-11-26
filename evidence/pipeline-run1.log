@@ -1,0 +1,23 @@
+
+# 2026-11-26 12:53:54 IST
+$ scripts/pipeline.sh
+pipeline for commit 48c8fd8, image shortlink:48c8fd8
+::group:: stage lint
+Downloading ruff (9.1MiB)
+ Downloaded ruff
+Installed 1 package in 6ms
+S311 Standard pseudo-random generators are not suitable for cryptographic purposes
+  --> app/shortlink/app.py:79:27
+   |
+77 |         if latency_ms:
+78 |             time.sleep(latency_ms / 1000)
+79 |         if error_rate and random.random() < error_rate:  # nosec B311 - fault injection, not crypto
+   |                           ^^^^^^^^^^^^^^^
+80 |             return jsonify(error="injected fault"), 500
+81 |         return None
+   |
+
+Found 1 error.
+::error:: stage lint failed - release blocked
+FAIL  lint (61s)
+[exit 1]

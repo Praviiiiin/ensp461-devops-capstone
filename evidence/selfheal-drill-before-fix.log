@@ -1,0 +1,36 @@
+
+# 2026-11-26 14:16:25 IST
+$ scripts/selfheal-drill.sh
+live colour: green
+NAME READY STATUS RESTARTS
+shortlink-green-6945cf6957-8dsws 1/1 Running 0
+shortlink-green-6945cf6957-p9rpp 1/1 Running 0
+[t=20s] PDB: evict every live pod via the Eviction API
+evicted shortlink-green-6945cf6957-8dsws
+evicted shortlink-green-6945cf6957-cmqw6
+evicted shortlink-green-6945cf6957-fmf2p
+eviction of shortlink-green-6945cf6957-p9rpp refused: Cannot evict pod as it would violate the pod's disruption budget.
+[t=60s] delete one live pod
+pod "shortlink-green-6945cf6957-4rc65" deleted from pv-shortlink namespace
+[t=95s] crash the app process (SIGTERM to gunicorn PID 1) in one pod
+  shortlink-green-6945cf6957-8btbp restarts before: 0 (container will be restarted by kubelet)
+[t=130s] delete ALL live pods at once
+pod "shortlink-green-6945cf6957-8btbp" deleted from pv-shortlink namespace
+pod "shortlink-green-6945cf6957-f769v" deleted from pv-shortlink namespace
+pod "shortlink-green-6945cf6957-p9rpp" deleted from pv-shortlink namespace
+pod "shortlink-green-6945cf6957-ppmzp" deleted from pv-shortlink namespace
+pod "shortlink-green-6945cf6957-tsqnj" deleted from pv-shortlink namespace
+-- after drill
+NAME READY STATUS RESTARTS
+shortlink-green-6945cf6957-cmzcj 1/1 Running 0
+shortlink-green-6945cf6957-qbppj 1/1 Running 0
+shortlink-green-6945cf6957-rmcqq 1/1 Running 0
+shortlink-green-6945cf6957-sdkdr 1/1 Running 0
+shortlink-green-6945cf6957-smd28 1/1 Running 0
+probe http://localhost:18080 170s: requests=35352 ok=35020 5xx=0 conn_errors=332 other=0 slow(>0.5s)=0 availability=99.061% seconds_with_errors=10
+baseline 0-20s           requests=  4274 failed=   0 availability=100.000% error seconds=none
+PDB evictions 20-60s     requests=  8384 failed=   0 availability=100.000% error seconds=none
+pod delete 60-95s        requests=  7456 failed=  16 availability= 99.785% error seconds=94-94s
+process crash 95-130s    requests=  7120 failed= 313 availability= 95.604% error seconds=95-102s
+delete all 130-170s      requests=  8118 failed=   3 availability= 99.963% error seconds=134-134s
+[exit 0]

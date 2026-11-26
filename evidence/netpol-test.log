@@ -1,0 +1,10 @@
+
+# 2026-11-26 13:45:06 IST
+$ scripts/netpol-test.sh
+-- pod WITHOUT allow-list label (policy says: deny)
+shortlink-db:5432 - no response
+exit=2
+-- pod WITH db-client=true (policy says: allow)
+shortlink-db:5432 - accepting connections
+exit=0
+[exit 0]

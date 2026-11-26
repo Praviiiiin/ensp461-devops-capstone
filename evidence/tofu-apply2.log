@@ -1,0 +1,966 @@
+
+# 2026-11-26 13:15:44 IST
+$ cd infra/terraform && tofu apply -no-color -auto-approve
+random_password.grafana: Refreshing state... [id=none]
+random_password.db: Refreshing state... [id=none]
+kubernetes_namespace_v1.monitoring: Refreshing state... [id=pv-monitoring]
+kubernetes_namespace_v1.app: Refreshing state... [id=pv-shortlink]
+kubernetes_resource_quota_v1.app: Refreshing state... [id=pv-shortlink/pv-shortlink-quota]
+kubernetes_limit_range_v1.app: Refreshing state... [id=pv-shortlink/pv-shortlink-defaults]
+kubernetes_secret_v1.grafana_admin: Refreshing state... [id=pv-monitoring/pv-grafana-admin]
+kubernetes_secret_v1.db: Refreshing state... [id=pv-shortlink/shortlink-db]
+helm_release.loki: Refreshing state... [id=pv-loki]
+kubernetes_manifest.alert_sink["Service/pv-alert-sink"]: Refreshing state...
+kubernetes_manifest.alert_sink["ConfigMap/pv-alert-sink"]: Refreshing state...
+kubernetes_manifest.alert_sink["Deployment/pv-alert-sink"]: Refreshing state...
+helm_release.fluent_bit: Refreshing state... [id=pv-fluent-bit]
+
+OpenTofu used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+OpenTofu will perform the following actions:
+
+  # helm_release.grafana will be created
+  + resource "helm_release" "grafana" {
+      + atomic                     = false
+      + chart                      = "grafana"
+      + cleanup_on_fail            = false
+      + create_namespace           = false
+      + dependency_update          = false
+      + disable_crd_hooks          = false
+      + disable_openapi_validation = false
+      + disable_webhooks           = false
+      + force_update               = false
+      + id                         = (known after apply)
+      + lint                       = false
+      + max_history                = 0
+      + metadata                   = (known after apply)
+      + name                       = "pv-grafana"
+      + namespace                  = "pv-monitoring"
+      + pass_credentials           = false
+      + recreate_pods              = false
+      + render_subchart_notes      = true
+      + replace                    = false
+      + repository                 = "https://grafana.github.io/helm-charts"
+      + reset_values               = false
+      + reuse_values               = false
+      + set_wo                     = (write-only attribute)
+      + skip_crds                  = false
+      + status                     = "deployed"
+      + take_ownership             = false
+      + timeout                    = 300
+      + upgrade_install            = false
+      + values                     = [
+          + <<-EOT
+                # grafana/grafana 10.5.15 - datasources and the ShortLink dashboard are provisioned, not clicked.
+                service:
+                  type: LoadBalancer
+                  port: 13000
+                resources:
+                  requests: {cpu: 20m, memory: 96Mi}
+                  limits: {memory: 256Mi}
+                persistence:
+                  enabled: false
+                rbac:
+                  namespaced: true
+                testFramework:
+                  enabled: false
+                grafana.ini:
+                  auth.anonymous:
+                    enabled: true
+                    org_role: Viewer
+                  analytics:
+                    reporting_enabled: false
+                    check_for_updates: false
+                datasources:
+                  datasources.yaml:
+                    apiVersion: 1
+                    datasources:
+                      - name: Prometheus
+                        uid: prometheus
+                        type: prometheus
+                        url: http://pv-prometheus-server.pv-monitoring.svc:19090
+                        isDefault: true
+                      - name: Loki
+                        uid: loki
+                        type: loki
+                        url: http://pv-loki.pv-monitoring.svc:3100
+                dashboardProviders:
+                  dashboardproviders.yaml:
+                    apiVersion: 1
+                    providers:
+                      - name: shortlink
+                        folder: ShortLink
+                        type: file
+                        disableDeletion: true
+                        options:
+                          path: /var/lib/grafana/dashboards/shortlink
+            EOT,
+          + <<-EOT
+                "admin":
+                  "existingSecret": "pv-grafana-admin"
+                "dashboards":
+                  "shortlink":
+                    "shortlink":
+                      "json": |-
+                        {
+                         "uid": "shortlink",
+                         "title": "ShortLink - blue/green service overview",
+                         "tags": [
+                          "shortlink"
+                         ],
+                         "timezone": "browser",
+                         "schemaVersion": 39,
+                         "refresh": "10s",
+                         "time": {
+                          "from": "now-30m",
+                          "to": "now"
+                         },
+                         "panels": [
+                          {
+                           "id": 1,
+                           "type": "stat",
+                           "title": "Database up (pg_up)",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 0,
+                            "y": 0,
+                            "w": 6,
+                            "h": 4
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "max(pg_up{namespace=\"pv-shortlink\"})",
+                             "legendFormat": "db",
+                             "instant": true
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "none",
+                             "mappings": [
+                              {
+                               "type": "value",
+                               "options": {
+                                "0": {
+                                 "text": "DOWN"
+                                },
+                                "1": {
+                                 "text": "UP"
+                                }
+                               }
+                              }
+                             ],
+                             "thresholds": {
+                              "mode": "absolute",
+                              "steps": [
+                               {
+                                "color": "red",
+                                "value": null
+                               },
+                               {
+                                "color": "green",
+                                "value": 1
+                               }
+                              ]
+                             }
+                            }
+                           },
+                           "options": {
+                            "colorMode": "background",
+                            "graphMode": "none",
+                            "textMode": "value_and_name",
+                            "reduceOptions": {
+                             "calcs": [
+                              "lastNotNull"
+                             ]
+                            }
+                           }
+                          },
+                          {
+                           "id": 2,
+                           "type": "stat",
+                           "title": "Available replicas",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 6,
+                            "y": 0,
+                            "w": 10,
+                            "h": 4
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "kube_deployment_status_replicas_available{namespace=\"pv-shortlink\"}",
+                             "legendFormat": "{{deployment}}",
+                             "instant": true
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "none",
+                             "mappings": [],
+                             "thresholds": {
+                              "mode": "absolute",
+                              "steps": [
+                               {
+                                "color": "red",
+                                "value": null
+                               },
+                               {
+                                "color": "green",
+                                "value": 1
+                               }
+                              ]
+                             }
+                            }
+                           },
+                           "options": {
+                            "colorMode": "background",
+                            "graphMode": "none",
+                            "textMode": "value_and_name",
+                            "reduceOptions": {
+                             "calcs": [
+                              "lastNotNull"
+                             ]
+                            }
+                           }
+                          },
+                          {
+                           "id": 3,
+                           "type": "stat",
+                           "title": "Firing alerts",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 16,
+                            "y": 0,
+                            "w": 8,
+                            "h": 4
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
+                             "legendFormat": "firing",
+                             "instant": true
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "none",
+                             "mappings": [],
+                             "thresholds": {
+                              "mode": "absolute",
+                              "steps": [
+                               {
+                                "color": "red",
+                                "value": null
+                               },
+                               {
+                                "color": "green",
+                                "value": 1
+                               }
+                              ]
+                             }
+                            }
+                           },
+                           "options": {
+                            "colorMode": "background",
+                            "graphMode": "none",
+                            "textMode": "value_and_name",
+                            "reduceOptions": {
+                             "calcs": [
+                              "lastNotNull"
+                             ]
+                            }
+                           }
+                          },
+                          {
+                           "id": 4,
+                           "type": "timeseries",
+                           "title": "Request rate by colour (req/s)",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 0,
+                            "y": 4,
+                            "w": 12,
+                            "h": 7
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "sum by (colour, version) (rate(shortlink_http_requests_total{route!~\"/healthz|/readyz|/metrics\"}[30s]))",
+                             "legendFormat": "{{colour}} {{version}}"
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "reqps",
+                             "custom": {
+                              "lineWidth": 2,
+                              "fillOpacity": 10
+                             }
+                            },
+                            "overrides": [
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*blue.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "blue"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*green.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "green"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "options": {
+                            "legend": {
+                             "displayMode": "list",
+                             "placement": "bottom"
+                            },
+                            "tooltip": {
+                             "mode": "multi"
+                            }
+                           }
+                          },
+                          {
+                           "id": 5,
+                           "type": "timeseries",
+                           "title": "5xx error ratio by colour",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 12,
+                            "y": 4,
+                            "w": 12,
+                            "h": 7
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "sum by (colour, version) (rate(shortlink_http_requests_total{status=~\"5..\",route!~\"/healthz|/readyz|/metrics\"}[30s])) / sum by (colour, version) (rate(shortlink_http_requests_total{route!~\"/healthz|/readyz|/metrics\"}[30s]))",
+                             "legendFormat": "{{colour}} {{version}}"
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "percentunit",
+                             "custom": {
+                              "lineWidth": 2,
+                              "fillOpacity": 10
+                             }
+                            },
+                            "overrides": [
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*blue.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "blue"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*green.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "green"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "options": {
+                            "legend": {
+                             "displayMode": "list",
+                             "placement": "bottom"
+                            },
+                            "tooltip": {
+                             "mode": "multi"
+                            }
+                           }
+                          },
+                          {
+                           "id": 6,
+                           "type": "timeseries",
+                           "title": "p95 latency by colour",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 0,
+                            "y": 11,
+                            "w": 12,
+                            "h": 7
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "histogram_quantile(0.95, sum by (le, colour, version) (rate(shortlink_http_request_duration_seconds_bucket{route!~\"/healthz|/readyz|/metrics\"}[30s])))",
+                             "legendFormat": "{{colour}} {{version}}"
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "s",
+                             "custom": {
+                              "lineWidth": 2,
+                              "fillOpacity": 10
+                             }
+                            },
+                            "overrides": [
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*blue.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "blue"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*green.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "green"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "options": {
+                            "legend": {
+                             "displayMode": "list",
+                             "placement": "bottom"
+                            },
+                            "tooltip": {
+                             "mode": "multi"
+                            }
+                           }
+                          },
+                          {
+                           "id": 7,
+                           "type": "timeseries",
+                           "title": "Container restarts",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 12,
+                            "y": 11,
+                            "w": 12,
+                            "h": 7
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "sum by (pod) (kube_pod_container_status_restarts_total{namespace=\"pv-shortlink\"})",
+                             "legendFormat": "{{pod}}"
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "none",
+                             "custom": {
+                              "lineWidth": 2,
+                              "fillOpacity": 10
+                             }
+                            },
+                            "overrides": [
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*blue.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "blue"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*green.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "green"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "options": {
+                            "legend": {
+                             "displayMode": "list",
+                             "placement": "bottom"
+                            },
+                            "tooltip": {
+                             "mode": "multi"
+                            }
+                           }
+                          },
+                          {
+                           "id": 8,
+                           "type": "timeseries",
+                           "title": "CPU by pod (cores)",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 0,
+                            "y": 18,
+                            "w": 12,
+                            "h": 7
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"pv-shortlink\", container!=\"\", container!=\"POD\"}[1m]))",
+                             "legendFormat": "{{pod}}"
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "none",
+                             "custom": {
+                              "lineWidth": 2,
+                              "fillOpacity": 10
+                             }
+                            },
+                            "overrides": [
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*blue.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "blue"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*green.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "green"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "options": {
+                            "legend": {
+                             "displayMode": "list",
+                             "placement": "bottom"
+                            },
+                            "tooltip": {
+                             "mode": "multi"
+                            }
+                           }
+                          },
+                          {
+                           "id": 9,
+                           "type": "timeseries",
+                           "title": "Memory working set by pod",
+                           "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                           },
+                           "gridPos": {
+                            "x": 12,
+                            "y": 18,
+                            "w": 12,
+                            "h": 7
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "prometheus",
+                              "uid": "prometheus"
+                             },
+                             "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"pv-shortlink\", container!=\"\", container!=\"POD\"})",
+                             "legendFormat": "{{pod}}"
+                            }
+                           ],
+                           "fieldConfig": {
+                            "defaults": {
+                             "unit": "bytes",
+                             "custom": {
+                              "lineWidth": 2,
+                              "fillOpacity": 10
+                             }
+                            },
+                            "overrides": [
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*blue.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "blue"
+                                }
+                               }
+                              ]
+                             },
+                             {
+                              "matcher": {
+                               "id": "byRegexp",
+                               "options": ".*green.*"
+                              },
+                              "properties": [
+                               {
+                                "id": "color",
+                                "value": {
+                                 "mode": "fixed",
+                                 "fixedColor": "green"
+                                }
+                               }
+                              ]
+                             }
+                            ]
+                           },
+                           "options": {
+                            "legend": {
+                             "displayMode": "list",
+                             "placement": "bottom"
+                            },
+                            "tooltip": {
+                             "mode": "multi"
+                            }
+                           }
+                          },
+                          {
+                           "id": 10,
+                           "type": "logs",
+                           "title": "ShortLink 5xx log lines (Loki)",
+                           "datasource": {
+                            "type": "loki",
+                            "uid": "loki"
+                           },
+                           "gridPos": {
+                            "x": 0,
+                            "y": 25,
+                            "w": 24,
+                            "h": 8
+                           },
+                           "targets": [
+                            {
+                             "refId": "A",
+                             "datasource": {
+                              "type": "loki",
+                              "uid": "loki"
+                             },
+                             "expr": "{namespace=\"pv-shortlink\", app=\"shortlink\"} | json | status >= 500"
+                            }
+                           ],
+                           "options": {
+                            "showTime": true,
+                            "wrapLogMessage": true,
+                            "sortOrder": "Descending"
+                           }
+                          }
+                         ]
+                        }
+            EOT,
+        ]
+      + verify                     = false
+      + version                    = "10.5.15"
+      + wait                       = true
+      + wait_for_jobs              = false
+    }
+
+  # helm_release.prometheus will be created
+  + resource "helm_release" "prometheus" {
+      + atomic                     = false
+      + chart                      = "prometheus"
+      + cleanup_on_fail            = false
+      + create_namespace           = false
+      + dependency_update          = false
+      + disable_crd_hooks          = false
+      + disable_openapi_validation = false
+      + disable_webhooks           = false
+      + force_update               = false
+      + id                         = (known after apply)
+      + lint                       = false
+      + max_history                = 0
+      + metadata                   = (known after apply)
+      + name                       = "pv-prometheus"
+      + namespace                  = "pv-monitoring"
+      + pass_credentials           = false
+      + recreate_pods              = false
+      + render_subchart_notes      = true
+      + replace                    = false
+      + repository                 = "https://prometheus-community.github.io/helm-charts"
+      + reset_values               = false
+      + reuse_values               = false
+      + set_wo                     = (write-only attribute)
+      + skip_crds                  = false
+      + status                     = "deployed"
+      + take_ownership             = false
+      + timeout                    = 600
+      + upgrade_install            = false
+      + values                     = [
+          + <<-EOT
+                # prometheus-community/prometheus 30.0.1 - small single-node footprint, no CRDs needed.
+                server:
+                  global:
+                    scrape_interval: 5s
+                    scrape_timeout: 4s
+                    evaluation_interval: 5s
+                  retention: 3d
+                  persistentVolume:
+                    size: 2Gi
+                  resources:
+                    requests: {cpu: 100m, memory: 256Mi}
+                    limits: {memory: 768Mi}
+                  service:
+                    type: LoadBalancer
+                    servicePort: 19090
+                  securityContext:
+                    runAsUser: 65534
+                    runAsNonRoot: true
+                    runAsGroup: 65534
+                    fsGroup: 65534
+                    seccompProfile: {type: RuntimeDefault}
+                  containerSecurityContext:
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities: {drop: [ALL]}
+                alertmanager:
+                  enabled: true
+                  persistence:
+                    size: 256Mi
+                  resources:
+                    requests: {cpu: 10m, memory: 32Mi}
+                    limits: {memory: 128Mi}
+                  service:
+                    type: LoadBalancer
+                    port: 19093
+                  config:
+                    global:
+                      resolve_timeout: 2m
+                    route:
+                      receiver: alert-sink
+                      group_by: [alertname, colour]
+                      group_wait: 10s
+                      group_interval: 30s
+                      repeat_interval: 30m
+                    receivers:
+                      - name: alert-sink
+                        webhook_configs:
+                          - url: http://pv-alert-sink.pv-monitoring.svc:8080/alerts
+                            send_resolved: true
+                kube-state-metrics:
+                  enabled: true
+                  resources:
+                    requests: {cpu: 10m, memory: 32Mi}
+                    limits: {memory: 128Mi}
+                  # only watch the namespaces this project owns
+                  namespaces: "pv-shortlink,pv-monitoring"
+                prometheus-node-exporter:
+                  enabled: false
+                prometheus-pushgateway:
+                  enabled: false
+                configmapReload:
+                  prometheus:
+                    resources:
+                      requests: {cpu: 5m, memory: 16Mi}
+            EOT,
+          + <<-EOT
+                "serverFiles":
+                  "alerting_rules.yml":
+                    "groups":
+                    - "name": "shortlink"
+                      "rules":
+                      - "alert": "ShortLinkHighErrorRate"
+                        "annotations":
+                          "summary": "ShortLink {{ $labels.colour }} ({{ $labels.version }}) 5xx ratio
+                            {{ $value | humanizePercentage }}"
+                        "expr": |
+                          sum by (colour, version) (rate(shortlink_http_requests_total{status=~"5..",route!~"/healthz|/readyz|/metrics"}[1m]))
+                            / sum by (colour, version) (rate(shortlink_http_requests_total{route!~"/healthz|/readyz|/metrics"}[1m])) > 0.05
+                        "for": "30s"
+                        "labels":
+                          "severity": "critical"
+                      - "alert": "ShortLinkHighLatency"
+                        "annotations":
+                          "summary": "ShortLink {{ $labels.colour }} p95 latency {{ $value | humanizeDuration
+                            }}"
+                        "expr": |
+                          histogram_quantile(0.95, sum by (le, colour, version) (rate(shortlink_http_request_duration_seconds_bucket{route!~"/healthz|/readyz|/metrics"}[1m]))) > 0.3
+                        "for": "1m"
+                        "labels":
+                          "severity": "warning"
+                      - "alert": "ShortLinkTargetDown"
+                        "annotations":
+                          "summary": "Scrape target {{ $labels.pod }} is down"
+                        "expr": "up{job=\"kubernetes-pods\", namespace=\"pv-shortlink\"} == 0"
+                        "for": "30s"
+                        "labels":
+                          "severity": "critical"
+                      - "alert": "ShortLinkPodsNotReady"
+                        "annotations":
+                          "summary": "Pod {{ $labels.pod }} not ready for 1m"
+                        "expr": |
+                          sum by (namespace, pod) (kube_pod_status_ready{namespace="pv-shortlink", condition="false"}) > 0
+                        "for": "1m"
+                        "labels":
+                          "severity": "warning"
+                      - "alert": "ShortLinkDatabaseDown"
+                        "annotations":
+                          "summary": "PostgreSQL exporter reports the database down"
+                        "expr": "pg_up{namespace=\"pv-shortlink\"} == 0 or absent(pg_up{namespace=\"pv-shortlink\"})"
+                        "for": "30s"
+                        "labels":
+                          "severity": "critical"
+            EOT,
+        ]
+      + verify                     = false
+      + version                    = "30.0.1"
+      + wait                       = true
+      + wait_for_jobs              = false
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+helm_release.prometheus: Creating...
+helm_release.prometheus: Still creating... [10s elapsed]
+helm_release.prometheus: Still creating... [20s elapsed]
+helm_release.prometheus: Still creating... [30s elapsed]
+helm_release.prometheus: Still creating... [40s elapsed]
+helm_release.prometheus: Still creating... [50s elapsed]
+helm_release.prometheus: Still creating... [1m0s elapsed]
+helm_release.prometheus: Still creating... [1m10s elapsed]
+
+Error: installation failed
+
+  with helm_release.prometheus,
+  on main.tf line 131, in resource "helm_release" "prometheus":
+ 131: resource "helm_release" "prometheus" {
+
+cannot re-use a name that is still in use
+[exit 1]

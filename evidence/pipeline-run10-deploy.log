@@ -1,0 +1,170 @@
+
+# 2026-11-26 14:07:27 IST
+$ scripts/pipeline.sh
+pipeline for commit bcbb53a, image shortlink:1.1.0
+::group:: stage lint
+All checks passed!
+5 files already formatted
+::endgroup:: lint passed
+::group:: stage unit-tests
+......................                                                   [100%]
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.13.12-final-0 _______________
+
+Name                    Stmts   Miss  Cover
+-------------------------------------------
+shortlink/__init__.py       0      0   100%
+shortlink/app.py          118      4    97%
+shortlink/store.py         36     23    36%
+-------------------------------------------
+TOTAL                     154     27    82%
+Required test coverage of 80% reached. Total coverage: 82.47%
+22 passed, 3 deselected in 0.40s
+::endgroup:: unit-tests passed
+::group:: stage sast-bandit
+::endgroup:: sast-bandit passed
+::group:: stage dependency-cves
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+::endgroup:: dependency-cves passed
+::group:: stage secret-scan
+[90m2:07PM[0m [32mINF[0m [1m28 commits scanned.[0m
+[90m2:07PM[0m [32mINF[0m [1mscanned ~110944 bytes (110.94 KB) in 122ms[0m
+[90m2:07PM[0m [32mINF[0m [1mno leaks found[0m
+::endgroup:: secret-scan passed
+::group:: stage build-image
+sha256:fbe02b890a4ddd3dadb0cb87b36fd5b6b730c2130603bc1d39e2acfb12ad634f
+IMAGE             ID             DISK USAGE   CONTENT SIZE   EXTRA
+shortlink:1.1.0   fbe02b890a4d        171MB             0B        
+::endgroup:: build-image passed
+::group:: stage image-scan
+
+Report Summary
+
+┌──────────────────────────────────────────────────────────────────────────────────┬────────────┬─────────────────┐
+│                                      Target                                      │    Type    │ Vulnerabilities │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ shortlink:1.1.0 (debian 13.8)                                                    │   debian   │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/blinker-1.9.0.dist-info/METADATA          │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/click-8.5.1.dist-info/METADATA            │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/flask-3.1.3.dist-info/METADATA            │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/gunicorn-22.0.0.dist-info/METADATA        │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/itsdangerous-2.2.0.dist-info/METADATA     │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/jinja2-3.1.6.dist-info/METADATA           │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/markupsafe-3.0.4.dist-info/METADATA       │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/packaging-26.4.dist-info/METADATA         │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/prometheus_client-0.23.1.dist-info/METAD- │ python-pkg │        0        │
+│ ATA                                                                              │            │                 │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/psycopg-3.2.12.dist-info/METADATA         │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/psycopg_binary-3.2.12.dist-info/METADATA  │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/psycopg_pool-3.2.7.dist-info/METADATA     │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/typing_extensions-4.16.0.dist-info/METAD- │ python-pkg │        0        │
+│ ATA                                                                              │            │                 │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/werkzeug-3.1.9.dist-info/METADATA         │ python-pkg │        0        │
+└──────────────────────────────────────────────────────────────────────────────────┴────────────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+::endgroup:: image-scan passed
+::group:: stage iac-scan
+
+Report Summary
+
+┌────────────────────────────┬────────────┬───────────────────┐
+│           Target           │    Type    │ Misconfigurations │
+├────────────────────────────┼────────────┼───────────────────┤
+│ .rendered/fluent-bit.yaml  │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ .rendered/grafana.yaml     │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ .rendered/loki.yaml        │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ .rendered/prometheus.yaml  │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ Dockerfile                 │ dockerfile │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ infra/terraform            │ terraform  │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ k8s/app-blue.yaml          │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ k8s/app-green.yaml         │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ k8s/autoscaling.yaml       │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ k8s/backup.yaml            │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ k8s/config.yaml            │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ k8s/networkpolicy.yaml     │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ k8s/postgres.yaml          │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ k8s/rbac.yaml              │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ k8s/services.yaml          │ kubernetes │         0         │
+├────────────────────────────┼────────────┼───────────────────┤
+│ monitoring/alert-sink.yaml │ kubernetes │         0         │
+└────────────────────────────┴────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+::endgroup:: iac-scan passed
+::group:: stage integration-tests
+...                                                                      [100%]
+3 passed, 22 deselected in 0.37s
+::endgroup:: integration-tests passed
+::group:: stage deploy-bluegreen
+[14:07:47 +    0s] live=blue idle=green release=1.1.0 image=shortlink:1.1.0
+[14:07:57 +   10s] deployed 1.1.0 to green (2 replicas ready, preview answering)
+[14:07:57 +   10s] smoke tests passed on preview (code EVeUBSC)
+[14:08:50 +   63s] analysis: sent=849 observed=884 error_ratio=0.0000 p95=0.020783822116022515
+[14:08:51 +   64s] SWITCHED live traffic blue -> green
+[14:09:01 +   74s] bake: req_30s=1102 error_ratio=0.0000 p95=0.07033333333333283 breaches=0
+[14:09:11 +   84s] bake: req_30s=3023 error_ratio=0.0000 p95=0.03390277777777783 breaches=0
+[14:09:21 +   94s] bake: req_30s=4268 error_ratio=0.0000 p95=0.05159061051488525 breaches=0
+[14:09:31 +  104s] bake: req_30s=4051 error_ratio=0.0000 p95=0.07314167753268068 breaches=0
+[14:09:41 +  114s] bake: req_30s=3999 error_ratio=0.0000 p95=0.06942101625109942 breaches=0
+[14:09:51 +  124s] bake: req_30s=5077 error_ratio=0.0000 p95=0.023909567240845704 breaches=0
+[14:10:01 +  134s] bake: req_30s=5202 error_ratio=0.0000 p95=0.023533813297600112 breaches=0
+[14:10:11 +  144s] bake: req_30s=4266 error_ratio=0.0000 p95=0.047466639000269525 breaches=0
+[14:10:21 +  154s] bake: req_30s=4452 error_ratio=0.0000 p95=0.044358786234549606 breaches=0
+[14:10:31 +  164s] bake: req_30s=5382 error_ratio=0.0000 p95=0.02234135162075853 breaches=0
+[14:10:41 +  174s] bake: req_30s=5921 error_ratio=0.0000 p95=0.014174689521324614 breaches=0
+[14:10:51 +  184s] bake: req_30s=6071 error_ratio=0.0000 p95=0.010153749999999982 breaches=0
+[14:11:01 +  194s] bake: req_30s=6207 error_ratio=0.0000 p95=0.009623255428197601 breaches=0
+[14:11:11 +  204s] bake: req_30s=6258 error_ratio=0.0000 p95=0.00927727348169656 breaches=0
+[14:11:21 +  215s] bake: req_30s=6275 error_ratio=0.0000 p95=0.008986448598130843 breaches=0
+[14:11:31 +  225s] bake: req_30s=6167 error_ratio=0.0000 p95=0.009241194547562151 breaches=0
+[14:11:41 +  235s] bake: req_30s=5895 error_ratio=0.0000 p95=0.009995992091175918 breaches=0
+[14:11:51 +  245s] bake: req_30s=5674 error_ratio=0.0000 p95=0.016382009306938686 breaches=0
+[14:11:52 +  245s] PROMOTED 1.1.0 on green; previous colour blue scaled to 0
+::endgroup:: deploy-bluegreen passed
+---- summary ----
+PASS  lint (1s)
+PASS  unit-tests (1s)
+PASS  sast-bandit (0s)
+PASS  dependency-cves (1s)
+PASS  secret-scan (0s)
+PASS  build-image (5s)
+PASS  image-scan (1s)
+PASS  iac-scan (4s)
+PASS  integration-tests (7s)
+PASS  deploy-bluegreen (245s)
+[exit 0]

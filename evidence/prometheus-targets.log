@@ -1,0 +1,18 @@
+
+# 2026-11-26 13:48:39 IST
+$ curl -s 'localhost:19090/api/v1/targets?state=active' | python3 -c "
+import json,sys
+for t in json.load(sys.stdin)['data']['activeTargets']:
+  l=t['labels']; print(f\"{l.get('job'):20} {l.get('pod','-'):32} {t['scrapeUrl']:52} {t['health']}\")"; curl -s localhost:19090/api/v1/rules | python3 -c "import json,sys;[print(r['name'],r['health'],r['state']) for g in json.load(sys.stdin)['data']['groups'] for r in g['rules']]"
+kube-state-metrics   -                                http://pv-prometheus-kube-state-metrics.pv-monitoring.svc:8080/metrics up
+kubernetes-cadvisor  -                                https://192.168.139.2:10250/metrics/cadvisor         up
+kubernetes-pods      shortlink-blue-bb79784cd-zc89k   http://192.168.194.94:8080/metrics                   up
+kubernetes-pods      shortlink-db-0                   http://192.168.194.122:9187/metrics                  up
+kubernetes-pods      shortlink-blue-bb79784cd-6kl47   http://192.168.194.105:8080/metrics                  up
+prometheus           -                                http://localhost:9090/metrics                        up
+ShortLinkHighErrorRate ok inactive
+ShortLinkHighLatency ok inactive
+ShortLinkTargetDown ok inactive
+ShortLinkPodsNotReady err firing
+ShortLinkDatabaseDown ok inactive
+[exit 0]

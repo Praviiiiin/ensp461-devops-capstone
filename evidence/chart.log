@@ -1,0 +1,5 @@
+
+# 2026-11-26 14:29:01 IST
+$ uv run --no-project --quiet --with matplotlib scripts/chart.py 1795681536 1795682658
+wrote report/diagrams/bluegreen-runs.png and evidence/bluegreen-prometheus.json
+[exit 0]

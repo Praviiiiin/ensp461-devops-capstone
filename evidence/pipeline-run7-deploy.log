@@ -1,0 +1,499 @@
+
+# 2026-11-26 14:02:39 IST
+$ scripts/pipeline.sh
+pipeline for commit a57ff21, image shortlink:1.1.0
+::group:: stage lint
+All checks passed!
+5 files already formatted
+::endgroup:: lint passed
+::group:: stage unit-tests
+......................                                                   [100%]
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.13.12-final-0 _______________
+
+Name                    Stmts   Miss  Cover
+-------------------------------------------
+shortlink/__init__.py       0      0   100%
+shortlink/app.py          118      4    97%
+shortlink/store.py         36     23    36%
+-------------------------------------------
+TOTAL                     154     27    82%
+Required test coverage of 80% reached. Total coverage: 82.47%
+22 passed, 3 deselected in 0.38s
+::endgroup:: unit-tests passed
+::group:: stage sast-bandit
+::endgroup:: sast-bandit passed
+::group:: stage dependency-cves
+WARNING:pip_audit._cli:--no-deps is supported, but users are encouraged to fully hash their pinned dependencies
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+::endgroup:: dependency-cves passed
+::group:: stage secret-scan
+[90m2:02PM[0m [32mINF[0m [1m23 commits scanned.[0m
+[90m2:02PM[0m [32mINF[0m [1mscanned ~105673 bytes (105.67 KB) in 79.2ms[0m
+[90m2:02PM[0m [32mINF[0m [1mno leaks found[0m
+::endgroup:: secret-scan passed
+::group:: stage build-image
+sha256:fbe02b890a4ddd3dadb0cb87b36fd5b6b730c2130603bc1d39e2acfb12ad634f
+IMAGE             ID             DISK USAGE   CONTENT SIZE   EXTRA
+shortlink:1.1.0   fbe02b890a4d        171MB             0B        
+::endgroup:: build-image passed
+::group:: stage image-scan
+
+Report Summary
+
+┌──────────────────────────────────────────────────────────────────────────────────┬────────────┬─────────────────┐
+│                                      Target                                      │    Type    │ Vulnerabilities │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ shortlink:1.1.0 (debian 13.8)                                                    │   debian   │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/blinker-1.9.0.dist-info/METADATA          │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/click-8.5.1.dist-info/METADATA            │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/flask-3.1.3.dist-info/METADATA            │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/gunicorn-22.0.0.dist-info/METADATA        │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/itsdangerous-2.2.0.dist-info/METADATA     │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/jinja2-3.1.6.dist-info/METADATA           │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/markupsafe-3.0.4.dist-info/METADATA       │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/packaging-26.4.dist-info/METADATA         │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/prometheus_client-0.23.1.dist-info/METAD- │ python-pkg │        0        │
+│ ATA                                                                              │            │                 │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/psycopg-3.2.12.dist-info/METADATA         │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/psycopg_binary-3.2.12.dist-info/METADATA  │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/psycopg_pool-3.2.7.dist-info/METADATA     │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/typing_extensions-4.16.0.dist-info/METAD- │ python-pkg │        0        │
+│ ATA                                                                              │            │                 │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ usr/local/lib/python3.13/site-packages/werkzeug-3.1.9.dist-info/METADATA         │ python-pkg │        0        │
+└──────────────────────────────────────────────────────────────────────────────────┴────────────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+::endgroup:: image-scan passed
+::group:: stage iac-scan
+
+Report Summary
+
+┌──────────────────────────────────────────────────────────────────────────────────┬────────────────────────┬───────────────────┐
+│                                      Target                                      │          Type          │ Misconfigurations │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ .                                                                                │ terraformplan-snapshot │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ Dockerfile                                                                       │       dockerfile       │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/fluent-bit-0.58.3.tgz:templates/clusterrole.yaml                    │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/fluent-bit-0.58.3.tgz:templates/clusterrolebinding.yaml             │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/fluent-bit-0.58.3.tgz:templates/configmap.yaml                      │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/fluent-bit-0.58.3.tgz:templates/daemonset.yaml                      │          helm          │         3         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/fluent-bit-0.58.3.tgz:templates/service.yaml                        │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/fluent-bit-0.58.3.tgz:templates/serviceaccount.yaml                 │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/grafana-10.5.15.tgz:templates/clusterrole.yaml                      │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/grafana-10.5.15.tgz:templates/clusterrolebinding.yaml               │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/grafana-10.5.15.tgz:templates/configmap.yaml                        │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/grafana-10.5.15.tgz:templates/deployment.yaml                       │          helm          │         1         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/grafana-10.5.15.tgz:templates/role.yaml                             │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/grafana-10.5.15.tgz:templates/rolebinding.yaml                      │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/grafana-10.5.15.tgz:templates/secret.yaml                           │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/grafana-10.5.15.tgz:templates/service.yaml                          │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/grafana-10.5.15.tgz:templates/serviceaccount.yaml                   │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/alertmanager/templates/configmap.yaml  │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/alertmanager/templates/serviceaccount- │          helm          │         0         │
+│ .yaml                                                                            │                        │                   │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/alertmanager/templates/services.yaml   │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/alertmanager/templates/statefulset.ya- │          helm          │         0         │
+│ ml                                                                               │                        │                   │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/kube-state-metrics/templates/clusterr- │          helm          │         0         │
+│ olebinding.yaml                                                                  │                        │                   │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/kube-state-metrics/templates/deployme- │          helm          │         0         │
+│ nt.yaml                                                                          │                        │                   │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/kube-state-metrics/templates/role.yaml │          helm          │         1         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/kube-state-metrics/templates/service.- │          helm          │         0         │
+│ yaml                                                                             │                        │                   │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/kube-state-metrics/templates/servicea- │          helm          │         0         │
+│ ccount.yaml                                                                      │                        │                   │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/prometheus-node-exporter/templates/da- │          helm          │         3         │
+│ emonset.yaml                                                                     │                        │                   │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/prometheus-node-exporter/templates/se- │          helm          │         0         │
+│ rvice.yaml                                                                       │                        │                   │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/prometheus-node-exporter/templates/se- │          helm          │         0         │
+│ rviceaccount.yaml                                                                │                        │                   │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/prometheus-pushgateway/templates/depl- │          helm          │         1         │
+│ oyment.yaml                                                                      │                        │                   │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/prometheus-pushgateway/templates/serv- │          helm          │         0         │
+│ ice.yaml                                                                         │                        │                   │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:charts/prometheus-pushgateway/templates/serv- │          helm          │         0         │
+│ iceaccount.yaml                                                                  │                        │                   │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:templates/clusterrole.yaml                    │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:templates/clusterrolebinding.yaml             │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:templates/cm.yaml                             │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:templates/deploy.yaml                         │          helm          │         2         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:templates/pvc.yaml                            │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:templates/service.yaml                        │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/charts/prometheus-30.0.1.tgz:templates/serviceaccount.yaml                 │          helm          │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ infra/terraform                                                                  │       terraform        │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ k8s/app-blue.yaml                                                                │       kubernetes       │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ k8s/app-green.yaml                                                               │       kubernetes       │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ k8s/autoscaling.yaml                                                             │       kubernetes       │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ k8s/backup.yaml                                                                  │       kubernetes       │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ k8s/config.yaml                                                                  │       kubernetes       │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ k8s/networkpolicy.yaml                                                           │       kubernetes       │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ k8s/postgres.yaml                                                                │       kubernetes       │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ k8s/rbac.yaml                                                                    │       kubernetes       │         1         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ k8s/services.yaml                                                                │       kubernetes       │         0         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────────────────┼───────────────────┤
+│ monitoring/alert-sink.yaml                                                       │       kubernetes       │         0         │
+└──────────────────────────────────────────────────────────────────────────────────┴────────────────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+infra/charts/fluent-bit-0.58.3.tgz:templates/daemonset.yaml (helm)
+==================================================================
+Tests: 23 (SUCCESSES: 20, FAILURES: 3)
+Failures: 3 (HIGH: 3, CRITICAL: 0)
+
+KSV-0014 (HIGH): Container 'fluent-bit' of DaemonSet 'fluent-bit' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+
+See https://avd.aquasec.com/misconfig/ksv-0014
+────────────────────────────────────────
+ infra/charts/fluent-bit-0.58.3.tgz:templates/daemonset.yaml:31-61
+────────────────────────────────────────
+  31 ┌         - name: fluent-bit
+  32 │           image: "cr.fluentbit.io/fluent/fluent-bit:5.1.3"
+  33 │           imagePullPolicy: IfNotPresent
+  34 │           command:
+  35 │             - /fluent-bit/bin/fluent-bit
+  36 │           args:
+  37 │             - --workdir=/fluent-bit/etc
+  38 │             - --config=/fluent-bit/etc/conf/fluent-bit.conf
+  39 └           ports:
+  ..   
+────────────────────────────────────────
+
+
+KSV-0118 (HIGH): container fluent-bit in null namespace is using the default security context
+════════════════════════════════════════
+Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.
+
+See https://avd.aquasec.com/misconfig/ksv-0118
+────────────────────────────────────────
+ infra/charts/fluent-bit-0.58.3.tgz:templates/daemonset.yaml:31-61
+────────────────────────────────────────
+  31 ┌         - name: fluent-bit
+  32 │           image: "cr.fluentbit.io/fluent/fluent-bit:5.1.3"
+  33 │           imagePullPolicy: IfNotPresent
+  34 │           command:
+  35 │             - /fluent-bit/bin/fluent-bit
+  36 │           args:
+  37 │             - --workdir=/fluent-bit/etc
+  38 │             - --config=/fluent-bit/etc/conf/fluent-bit.conf
+  39 └           ports:
+  ..   
+────────────────────────────────────────
+
+
+KSV-0118 (HIGH): daemonset fluent-bit in null namespace is using the default security context, which allows root privileges
+════════════════════════════════════════
+Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.
+
+See https://avd.aquasec.com/misconfig/ksv-0118
+────────────────────────────────────────
+ infra/charts/fluent-bit-0.58.3.tgz:templates/daemonset.yaml:25-75
+────────────────────────────────────────
+  25 ┌     spec:
+  26 │       
+  27 │       serviceAccountName: fluent-bit
+  28 │       hostNetwork: false
+  29 │       dnsPolicy: ClusterFirst
+  30 │       containers:
+  31 │         - name: fluent-bit
+  32 │           image: "cr.fluentbit.io/fluent/fluent-bit:5.1.3"
+  33 └           imagePullPolicy: IfNotPresent
+  ..   
+────────────────────────────────────────
+
+
+
+infra/charts/grafana-10.5.15.tgz:templates/deployment.yaml (helm)
+=================================================================
+Tests: 22 (SUCCESSES: 21, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+
+KSV-0014 (HIGH): Container 'grafana' of Deployment 'grafana' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+
+See https://avd.aquasec.com/misconfig/ksv-0014
+────────────────────────────────────────
+ infra/charts/grafana-10.5.15.tgz:templates/deployment.yaml:45-112
+────────────────────────────────────────
+  45 ┌         - name: grafana
+  46 │           image: "docker.io/grafana/grafana:12.3.1"
+  47 │           imagePullPolicy: IfNotPresent
+  48 │           securityContext:
+  49 │             allowPrivilegeEscalation: false
+  50 │             capabilities:
+  51 │               drop:
+  52 │               - ALL
+  53 └             privileged: false
+  ..   
+────────────────────────────────────────
+
+
+
+infra/charts/prometheus-30.0.1.tgz:charts/kube-state-metrics/templates/role.yaml (helm)
+=======================================================================================
+Tests: 17 (SUCCESSES: 16, FAILURES: 1)
+Failures: 1 (HIGH: 0, CRITICAL: 1)
+
+KSV-0041 (CRITICAL): ClusterRole 'prometheus-kube-state-metrics' shouldn't have access to manage resource 'secrets'
+════════════════════════════════════════
+Viewing secrets at the cluster-scope is akin to cluster-admin in most clusters as there are typically at least one service accounts (their token stored in a secret) bound to cluster-admin directly or a role/clusterrole that gives similar permissions.
+
+See https://avd.aquasec.com/misconfig/ksv-0041
+────────────────────────────────────────
+ infra/charts/prometheus-30.0.1.tgz:charts/kube-state-metrics/templates/role.yaml:126-129
+────────────────────────────────────────
+ 126 ┌ - apiGroups: [""]
+ 127 │   resources:
+ 128 │   - secrets
+ 129 └   verbs: ["list", "watch"]
+────────────────────────────────────────
+
+
+
+infra/charts/prometheus-30.0.1.tgz:charts/prometheus-node-exporter/templates/daemonset.yaml (helm)
+==================================================================================================
+Tests: 22 (SUCCESSES: 19, FAILURES: 3)
+Failures: 3 (HIGH: 3, CRITICAL: 0)
+
+KSV-0009 (HIGH): DaemonSet 'prometheus-prometheus-node-exporter' should not set 'spec.template.spec.hostNetwork' to true
+════════════════════════════════════════
+Sharing the host’s network namespace permits processes in the pod to communicate with processes bound to the host’s loopback adapter.
+
+See https://avd.aquasec.com/misconfig/ksv-0009
+────────────────────────────────────────
+ infra/charts/prometheus-30.0.1.tgz:charts/prometheus-node-exporter/templates/daemonset.yaml:15-134
+────────────────────────────────────────
+  15 ┌ spec:
+  16 │   selector:
+  17 │     matchLabels:
+  18 │       app.kubernetes.io/name: prometheus-node-exporter
+  19 │       app.kubernetes.io/instance: prometheus
+  20 │   revisionHistoryLimit: 10
+  21 │   updateStrategy:
+  22 │     rollingUpdate:
+  23 └       maxUnavailable: 1
+  ..   
+────────────────────────────────────────
+
+
+KSV-0010 (HIGH): DaemonSet 'prometheus-prometheus-node-exporter' should not set 'spec.template.spec.hostPID' to true
+════════════════════════════════════════
+Sharing the host’s PID namespace allows visibility on host processes, potentially leaking information such as environment variables and configuration.
+
+See https://avd.aquasec.com/misconfig/ksv-0010
+────────────────────────────────────────
+ infra/charts/prometheus-30.0.1.tgz:charts/prometheus-node-exporter/templates/daemonset.yaml:15-134
+────────────────────────────────────────
+  15 ┌ spec:
+  16 │   selector:
+  17 │     matchLabels:
+  18 │       app.kubernetes.io/name: prometheus-node-exporter
+  19 │       app.kubernetes.io/instance: prometheus
+  20 │   revisionHistoryLimit: 10
+  21 │   updateStrategy:
+  22 │     rollingUpdate:
+  23 └       maxUnavailable: 1
+  ..   
+────────────────────────────────────────
+
+
+KSV-0121 (HIGH): daemonset prometheus-prometheus-node-exporter in null namespace shouldn't have volumes set to {"/", "/proc", "/sys"}
+════════════════════════════════════════
+HostPath present many security risks and as a security practice it is better to avoid critical host paths mounts.
+
+See https://avd.aquasec.com/misconfig/ksv-0121
+────────────────────────────────────────
+ infra/charts/prometheus-30.0.1.tgz:charts/prometheus-node-exporter/templates/daemonset.yaml:15-134
+────────────────────────────────────────
+  15 ┌ spec:
+  16 │   selector:
+  17 │     matchLabels:
+  18 │       app.kubernetes.io/name: prometheus-node-exporter
+  19 │       app.kubernetes.io/instance: prometheus
+  20 │   revisionHistoryLimit: 10
+  21 │   updateStrategy:
+  22 │     rollingUpdate:
+  23 └       maxUnavailable: 1
+  ..   
+────────────────────────────────────────
+
+
+
+infra/charts/prometheus-30.0.1.tgz:charts/prometheus-pushgateway/templates/deployment.yaml (helm)
+=================================================================================================
+Tests: 22 (SUCCESSES: 21, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+
+KSV-0014 (HIGH): Container 'pushgateway' of Deployment 'prometheus-prometheus-pushgateway' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+
+See https://avd.aquasec.com/misconfig/ksv-0014
+────────────────────────────────────────
+ infra/charts/prometheus-30.0.1.tgz:charts/prometheus-pushgateway/templates/deployment.yaml:32-56
+────────────────────────────────────────
+  32 ┌         - name: pushgateway
+  33 │           image: quay.io/prometheus/pushgateway:v1.11.4
+  34 │           imagePullPolicy: IfNotPresent
+  35 │           ports:
+  36 │             - name: metrics
+  37 │               containerPort: 9091
+  38 │               protocol: TCP
+  39 │           livenessProbe:
+  40 └             httpGet:
+  ..   
+────────────────────────────────────────
+
+
+
+infra/charts/prometheus-30.0.1.tgz:templates/deploy.yaml (helm)
+===============================================================
+Tests: 23 (SUCCESSES: 21, FAILURES: 2)
+Failures: 2 (HIGH: 2, CRITICAL: 0)
+
+KSV-0014 (HIGH): Container 'prometheus-server' of Deployment 'prometheus-server' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+
+See https://avd.aquasec.com/misconfig/ksv-0014
+────────────────────────────────────────
+ infra/charts/prometheus-30.0.1.tgz:templates/deploy.yaml:67-104
+────────────────────────────────────────
+  67 ┌         - name: prometheus-server
+  68 │           image: "quay.io/prometheus/prometheus:v3.16.0"
+  69 │           imagePullPolicy: "IfNotPresent"
+  70 │           args:
+  71 │             - --storage.tsdb.retention.time=15d
+  72 │             - --config.file=/etc/config/prometheus.yml
+  73 │             - --storage.tsdb.path=/data
+  74 │             - --web.console.libraries=/etc/prometheus/console_libraries
+  75 └             - --web.console.templates=/etc/prometheus/consoles
+  ..   
+────────────────────────────────────────
+
+
+KSV-0014 (HIGH): Container 'prometheus-server-configmap-reload' of Deployment 'prometheus-server' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+
+See https://avd.aquasec.com/misconfig/ksv-0014
+────────────────────────────────────────
+ infra/charts/prometheus-30.0.1.tgz:templates/deploy.yaml:39-65
+────────────────────────────────────────
+  39 ┌         - name: prometheus-server-configmap-reload
+  40 │           image: "quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2"
+  41 │           imagePullPolicy: "IfNotPresent"
+  42 │           args:
+  43 │             - --watched-dir=/etc/config
+  44 │             - --listen-address=0.0.0.0:8080
+  45 │             - --reload-url=http://127.0.0.1:9090/-/reload
+  46 │           ports:
+  47 └             - containerPort: 8080
+  ..   
+────────────────────────────────────────
+
+
+
+k8s/rbac.yaml (kubernetes)
+==========================
+Tests: 34 (SUCCESSES: 33, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+
+KSV-0056 (HIGH): Role 'pv-deployer' should not have access to resources ["services", "endpoints", "endpointslices", "networkpolicies", "ingresses"] for verbs ["create", "update", "patch", "delete", "deletecollection", "impersonate", "*"]
+════════════════════════════════════════
+The ability to control which pods get service traffic directed to them allows for interception attacks. Controlling network policy allows for bypassing lateral movement restrictions.
+
+See https://avd.aquasec.com/misconfig/ksv-0056
+────────────────────────────────────────
+ k8s/rbac.yaml:25-28
+────────────────────────────────────────
+  25 ┌   - apiGroups: [""]
+  26 │     resources: [services]
+  27 │     resourceNames: [shortlink, shortlink-preview]
+  28 └     verbs: [get, patch]
+────────────────────────────────────────
+
+
+::error:: stage iac-scan failed - release blocked
+PASS  lint (1s)
+PASS  unit-tests (1s)
+PASS  sast-bandit (0s)
+PASS  dependency-cves (2s)
+PASS  secret-scan (0s)
+PASS  build-image (3s)
+PASS  image-scan (5s)
+FAIL  iac-scan (3s)
+[exit 1]

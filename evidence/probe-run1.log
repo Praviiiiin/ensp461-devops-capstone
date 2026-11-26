@@ -1,0 +1,5 @@
+
+# 2026-11-26 13:56:36 IST
+$ uv run --no-project --quiet scripts/probe.py --seconds 330 --out evidence/probe-run1.csv
+probe http://localhost:18080 330s: requests=62810 ok=62309 5xx=501 conn_errors=0 other=0 slow(>0.5s)=6 availability=99.202% seconds_with_errors=21
+[exit 0]

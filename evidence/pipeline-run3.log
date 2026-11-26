@@ -1,0 +1,78 @@
+
+# 2026-11-26 12:55:07 IST
+$ scripts/pipeline.sh
+pipeline for commit 3019600, image shortlink:3019600
+::group:: stage lint
+All checks passed!
+5 files already formatted
+::endgroup:: lint passed
+::group:: stage unit-tests
+...............                                                          [100%]
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.13.12-final-0 _______________
+
+Name                    Stmts   Miss  Cover
+-------------------------------------------
+shortlink/__init__.py       0      0   100%
+shortlink/app.py          105      4    96%
+shortlink/store.py         36     23    36%
+-------------------------------------------
+TOTAL                     141     27    81%
+Required test coverage of 80% reached. Total coverage: 80.85%
+15 passed, 3 deselected in 0.70s
+::endgroup:: unit-tests passed
+::group:: stage sast-bandit
+Installed 7 packages in 13ms
+[manager]	WARNING	Test in comment: fault is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: injection is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: only is not a test name or id, ignoring
+::endgroup:: sast-bandit passed
+::group:: stage dependency-cves
+Installed 28 packages in 45ms
+Traceback (most recent call last):
+  File "~/.cache/uv/archive-v0/OhHFXM6WPskesBOKqrs9I/bin/pip-audit", line 12, in <module>
+    sys.exit(audit())
+             ~~~~~^^
+  File "~/.cache/uv/archive-v0/OhHFXM6WPskesBOKqrs9I/lib/python3.13/site-packages/pip_audit/_cli.py", line 554, in audit
+    for spec, vulns in auditor.audit(source):
+                       ~~~~~~~~~~~~~^^^^^^^^
+  File "~/.cache/uv/archive-v0/OhHFXM6WPskesBOKqrs9I/lib/python3.13/site-packages/pip_audit/_audit.py", line 68, in audit
+    for dep, vulns in self._service.query_all(specs):
+                      ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "~/.cache/uv/archive-v0/OhHFXM6WPskesBOKqrs9I/lib/python3.13/site-packages/pip_audit/_service/interface.py", line 179, in query_all
+    for spec in specs:
+                ^^^^^
+  File "~/.cache/uv/archive-v0/OhHFXM6WPskesBOKqrs9I/lib/python3.13/site-packages/pip_audit/_dependency_source/requirement.py", line 134, in collect
+    yield from self._collect_from_files(collect_files)
+  File "~/.cache/uv/archive-v0/OhHFXM6WPskesBOKqrs9I/lib/python3.13/site-packages/pip_audit/_dependency_source/requirement.py", line 180, in _collect_from_files
+    ve.create(ve_dir)
+    ~~~~~~~~~^^^^^^^^
+  File "~/.cache/uv/archive-v0/OhHFXM6WPskesBOKqrs9I/lib/python3.13/site-packages/pip_audit/_virtual_env.py", line 80, in create
+    return super().create(env_dir)
+           ~~~~~~~~~~~~~~^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/venv/__init__.py", line 82, in create
+    self._setup_pip(context)
+    ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/venv/__init__.py", line 446, in _setup_pip
+    self._call_new_python(context, '-m', 'ensurepip', '--upgrade',
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          '--default-pip', stderr=subprocess.STDOUT)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/venv/__init__.py", line 442, in _call_new_python
+    subprocess.check_output(args, **kwargs)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/subprocess.py", line 472, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "~/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/var/folders/px/p1y6s9k916g5cs1jwf1341vw0000gn/T/tmp92o_1tgl/bin/python3.13', '-m', 'ensurepip', '--upgrade', '--default-pip']' died with <Signals.SIGABRT: 6>.
+::error:: stage dependency-cves failed - release blocked
+PASS  lint (0s)
+PASS  unit-tests (2s)
+PASS  sast-bandit (0s)
+FAIL  dependency-cves (1s)
+[exit 1]
