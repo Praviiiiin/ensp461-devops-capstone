@@ -47,7 +47,7 @@ iac_scan() {
   for c in prometheus:prometheus-30.0.1 grafana:grafana-10.5.15 loki:loki-7.7.0 fluent-bit:fluent-bit-0.58.3; do
     helm template "pv-${c%%:*}" "infra/charts/${c#*:}.tgz" -n pv-monitoring -f "monitoring/${c%%:*}-values.yaml" >".rendered/${c%%:*}.yaml" 2>/dev/null
   done
-  $TRIVY config --quiet --severity HIGH,CRITICAL --exit-code 1 --skip-dirs app,evidence,report,infra/charts,infra/terraform/.terraform .
+  $TRIVY config --quiet --ignorefile .trivyignore.yaml --severity HIGH,CRITICAL --exit-code 1 --skip-dirs app,evidence,report,infra/charts,infra/terraform/.terraform .
 }
 
 integration() {

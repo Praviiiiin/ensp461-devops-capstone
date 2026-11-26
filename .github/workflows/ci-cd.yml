@@ -52,6 +52,7 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: "1"
           skip-dirs: app,evidence,report,infra/charts   # charts are scanned rendered, see pipeline.sh
+          trivyignores: .trivyignore.yaml
 
   integration:
     needs: quality

@@ -1,0 +1,7 @@
+# Accepted IaC findings. Each entry is scoped to one file and says why.
+misconfigurations:
+  - id: KSV-0056
+    paths: ["k8s/rbac.yaml"]
+    statement: >-
+      The blue-green deployer must patch the live and preview Service selectors to switch colours.
+      The Role limits this with resourceNames to services shortlink and shortlink-preview, which the rule cannot see.
