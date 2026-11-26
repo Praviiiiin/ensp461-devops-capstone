@@ -101,7 +101,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "kube_deployment_status_replicas_available{namespace=\"pv-shortlink\"}",
+     "expr": "kube_deployment_status_replicas_available{job=\"kube-state-metrics\", namespace=\"pv-shortlink\"}",
      "legendFormat": "{{deployment}}",
      "instant": true
     }
@@ -441,7 +441,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (pod) (kube_pod_container_status_restarts_total{namespace=\"pv-shortlink\"})",
+     "expr": "sum by (pod) (kube_pod_container_status_restarts_total{job=\"kube-state-metrics\", namespace=\"pv-shortlink\"})",
      "legendFormat": "{{pod}}"
     }
    ],
