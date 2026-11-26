@@ -17,14 +17,15 @@ groups:
         annotations:
           summary: "ShortLink {{ $labels.colour }} p95 latency {{ $value | humanizeDuration }}"
       - alert: ShortLinkTargetDown
-        expr: up{job="kubernetes-pods", namespace="pv-shortlink"} == 0
+        expr: up{job=~"kubernetes-pods|kube-state-metrics"} == 0
         for: 30s
         labels: {severity: critical}
         annotations:
           summary: "Scrape target {{ $labels.pod }} is down"
       - alert: ShortLinkPodsNotReady
         expr: |
-          sum by (namespace, pod) (kube_pod_status_ready{namespace="pv-shortlink", condition="false"}) > 0
+          sum by (namespace, pod) (kube_pod_status_ready{namespace="pv-shortlink", condition="false"})
+            * on (namespace, pod) group_left () (kube_pod_status_phase{phase="Running"} == 1) > 0
         for: 1m
         labels: {severity: warning}
         annotations:
