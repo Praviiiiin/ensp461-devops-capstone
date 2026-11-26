@@ -1,5 +1,7 @@
 # Capstone: ShortLink, an End-to-End DevOps Automation Platform
 
+**Repository:** [github.com/Praviiiiin/ensp461-devops-capstone](https://github.com/Praviiiiin/ensp461-devops-capstone)
+
 ## 1 Objective and scope
 
 The objective is to take one real application from a Git commit to a production release on Kubernetes, with every step automated, gated and observable.
