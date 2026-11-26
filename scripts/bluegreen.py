@@ -103,6 +103,26 @@ def scale(colour, replicas):
     kubectl("scale", f"deployment/shortlink-{colour}", f"--replicas={replicas}")
 
 
+def wait_ready(colour, replicas, version, timeout=180):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        st = json.loads(kubectl("get", f"deployment/shortlink-{colour}", "-o", "json"))
+        ready = st["status"].get("readyReplicas", 0) >= replicas
+        if (
+            ready
+            and st["status"].get("observedGeneration", 0)
+            >= st["metadata"]["generation"]
+        ):
+            try:
+                status, body, _ = http("GET", f"{PREVIEW_URL}/healthz")
+                if status == 200 and json.loads(body)["version"] == version:
+                    return
+            except OSError:
+                pass
+        time.sleep(1)
+    raise RuntimeError(f"{colour} not ready with {version} after {timeout}s")
+
+
 def smoke(base, version):
     status, body, _ = http("GET", f"{base}/healthz")
     assert status == 200 and json.loads(body)["version"] == version, (
@@ -167,6 +187,11 @@ def main():
     idle = "green" if live == "blue" else "blue"
     say(f"live={live} idle={idle} release={a.version} image={a.image}")
 
+    def abort(reason):
+        say(f"ABORT before switch: {reason}; scaling {idle} to 0, live stays {live}")
+        scale(idle, 0)
+        sys.exit(1)
+
     # 1. deploy to idle colour
     env = [
         {"name": "APP_VERSION", "value": a.version},
@@ -186,17 +211,20 @@ def main():
     kubectl("patch", f"deployment/shortlink-{idle}", "-p", json.dumps(patch))
     scale(idle, a.replicas)
     set_selector("shortlink-preview", idle)
-    kubectl("rollout", "status", f"deployment/shortlink-{idle}", "--timeout=180s")
-    say(f"deployed {a.version} to {idle} ({a.replicas} replicas ready)")
-
-    def abort(reason):
-        say(f"ABORT before switch: {reason}; scaling {idle} to 0, live stays {live}")
-        scale(idle, 0)
-        sys.exit(1)
+    # "rollout status" alone returned before the scale-up was observed (the template was
+    # patched while at 0 replicas), so also wait for ready replicas and for the preview
+    # Service to answer with the new version.
+    try:
+        kubectl("rollout", "status", f"deployment/shortlink-{idle}", "--timeout=180s")
+        wait_ready(idle, a.replicas, a.version)
+    except RuntimeError as exc:
+        abort(f"rollout failed: {exc}")
+    say(
+        f"deployed {a.version} to {idle} ({a.replicas} replicas ready, preview answering)"
+    )
 
     # 2. smoke tests via preview
     try:
-        time.sleep(3)  # let the preview load balancer pick up the new endpoints
         code = smoke(PREVIEW_URL, a.version)
         say(f"smoke tests passed on preview (code {code})")
     except (AssertionError, OSError, KeyError, ValueError) as exc:
