@@ -32,7 +32,11 @@ stage() {
 lint()       { uvx ruff@0.17.6 check app && uvx ruff@0.17.6 format --check app; }
 unit()       { (cd app && $PY pytest -q -m "not integration" --cov --cov-report=term --cov-fail-under=80); }
 sast()       { uvx --from 'bandit[toml]==1.9.4' bandit -q -r app/shortlink --severity-level medium; }
-deps()       { uvx pip-audit==2.10.1 --strict -r app/requirements.txt; }
+deps() {
+  # resolve the full transitive set first, then audit it without building a throwaway venv
+  uv pip compile --quiet --no-header app/requirements.txt -o "$TMPDIR/pv-locked-requirements.txt" &&
+    uvx pip-audit==2.10.1 --strict --disable-pip --no-deps -r "$TMPDIR/pv-locked-requirements.txt"
+}
 secrets()    { gitleaks git --no-banner --redact --exit-code 1 .; }
 build()      { docker build -q --build-arg APP_VERSION="$VERSION" -t "$IMAGE" . && docker image ls "$IMAGE"; }
 image_scan() { $TRIVY image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE"; }
