@@ -1,0 +1,37 @@
+groups:
+  - name: shortlink
+    rules:
+      - alert: ShortLinkHighErrorRate
+        expr: |
+          sum by (colour, version) (rate(shortlink_http_requests_total{status=~"5..",route!~"/healthz|/readyz|/metrics"}[1m]))
+            / sum by (colour, version) (rate(shortlink_http_requests_total{route!~"/healthz|/readyz|/metrics"}[1m])) > 0.05
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "ShortLink {{ $labels.colour }} ({{ $labels.version }}) 5xx ratio {{ $value | humanizePercentage }}"
+      - alert: ShortLinkHighLatency
+        expr: |
+          histogram_quantile(0.95, sum by (le, colour, version) (rate(shortlink_http_request_duration_seconds_bucket{route!~"/healthz|/readyz|/metrics"}[1m]))) > 0.3
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "ShortLink {{ $labels.colour }} p95 latency {{ $value | humanizeDuration }}"
+      - alert: ShortLinkTargetDown
+        expr: up{job="kubernetes-pods", namespace="pv-shortlink"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "Scrape target {{ $labels.pod }} is down"
+      - alert: ShortLinkPodsNotReady
+        expr: |
+          sum by (namespace, pod) (kube_pod_status_ready{namespace="pv-shortlink", condition="false"}) > 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "Pod {{ $labels.pod }} not ready for 1m"
+      - alert: ShortLinkDatabaseDown
+        expr: pg_up{namespace="pv-shortlink"} == 0 or absent(pg_up{namespace="pv-shortlink"})
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "PostgreSQL exporter reports the database down"

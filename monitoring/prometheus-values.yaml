@@ -1,0 +1,63 @@
+# prometheus-community/prometheus 30.0.1 - small single-node footprint, no CRDs needed.
+server:
+  global:
+    scrape_interval: 5s
+    evaluation_interval: 5s
+  retention: 3d
+  persistentVolume:
+    size: 2Gi
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 768Mi}
+  service:
+    type: LoadBalancer
+    servicePort: 19090
+  securityContext:
+    runAsUser: 65534
+    runAsNonRoot: true
+    runAsGroup: 65534
+    fsGroup: 65534
+    seccompProfile: {type: RuntimeDefault}
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities: {drop: [ALL]}
+alertmanager:
+  enabled: true
+  persistence:
+    size: 256Mi
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
+  service:
+    type: LoadBalancer
+    port: 19093
+  config:
+    global:
+      resolve_timeout: 2m
+    route:
+      receiver: alert-sink
+      group_by: [alertname, colour]
+      group_wait: 10s
+      group_interval: 30s
+      repeat_interval: 30m
+    receivers:
+      - name: alert-sink
+        webhook_configs:
+          - url: http://pv-alert-sink.pv-monitoring.svc:8080/alerts
+            send_resolved: true
+kube-state-metrics:
+  enabled: true
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
+  # only watch the namespaces this project owns
+  namespaces: "pv-shortlink,pv-monitoring"
+prometheus-node-exporter:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+configmapReload:
+  prometheus:
+    resources:
+      requests: {cpu: 5m, memory: 16Mi}
