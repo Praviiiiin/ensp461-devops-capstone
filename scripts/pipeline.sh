@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 SHA="$(git rev-parse --short HEAD)"
 VERSION="${VERSION:-$SHA}"
 IMAGE="shortlink:${VERSION}"
-PY="uv run --no-project --quiet --with-requirements app/requirements.txt --with-requirements app/requirements-dev.txt"
+PY="uv run --no-project --quiet --with-requirements $PWD/app/requirements.txt --with-requirements $PWD/app/requirements-dev.txt"
 TRIVY="docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v pv-trivy-cache:/root/.cache -v $PWD:/src -w /src aquasec/trivy:0.76.2"
 PG=pv-ci-postgres
 SUMMARY=()
