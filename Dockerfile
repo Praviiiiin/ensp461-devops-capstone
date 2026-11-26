@@ -7,7 +7,11 @@ RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 FROM python:3.13-slim
 ARG APP_VERSION=dev
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 APP_VERSION=${APP_VERSION}
-RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+# Patch OS packages and drop pip from the runtime image: its vendored urllib3/msgpack carried
+# HIGH CVEs (Trivy) and the app never installs anything at runtime.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* \
+ && python -m pip uninstall -y pip \
+ && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 COPY --from=build /install /usr/local
 WORKDIR /srv
 COPY app/shortlink ./shortlink
