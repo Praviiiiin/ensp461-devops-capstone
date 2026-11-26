@@ -5,8 +5,16 @@ service:
 resources:
   requests: {cpu: 20m, memory: 96Mi}
   limits: {memory: 256Mi}
+# Grafana 12 runs several hundred SQLite migrations on first start (about 3 minutes on this
+# node). Keep the database on a PVC and give the liveness probe room so it is not killed mid-way.
 persistence:
-  enabled: false
+  enabled: true
+  size: 512Mi
+livenessProbe:
+  httpGet: {path: /api/health, port: 3000}
+  initialDelaySeconds: 300
+  periodSeconds: 10
+  failureThreshold: 6
 rbac:
   namespaced: true
 testFramework:
