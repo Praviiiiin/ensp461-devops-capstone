@@ -7,3 +7,4 @@ infra/terraform/.terraform/
 *.tfstate.*
 *.tfplan
 .terraform.lock.hcl.bak
+.rendered/

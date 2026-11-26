@@ -40,7 +40,15 @@ deps() {
 secrets()    { gitleaks git --no-banner --redact --exit-code 1 .; }
 build()      { docker build -q --build-arg APP_VERSION="$VERSION" -t "$IMAGE" . && docker image ls "$IMAGE"; }
 image_scan() { $TRIVY image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE"; }
-iac_scan()   { $TRIVY config --quiet --severity HIGH,CRITICAL --exit-code 1 --skip-dirs app,evidence,report,infra/terraform/.terraform .; }
+iac_scan() {
+  # Scan our Dockerfile, Terraform and manifests, plus the Helm charts rendered with OUR values
+  # (scanning the vendored chart archives would only check upstream defaults).
+  rm -rf .rendered && mkdir .rendered
+  for c in prometheus:prometheus-30.0.1 grafana:grafana-10.5.15 loki:loki-7.7.0 fluent-bit:fluent-bit-0.58.3; do
+    helm template "pv-${c%%:*}" "infra/charts/${c#*:}.tgz" -n pv-monitoring -f "monitoring/${c%%:*}-values.yaml" >".rendered/${c%%:*}.yaml" 2>/dev/null
+  done
+  $TRIVY config --quiet --severity HIGH,CRITICAL --exit-code 1 --skip-dirs app,evidence,report,infra/charts,infra/terraform/.terraform .
+}
 
 integration() {
   docker rm -f "$PG" >/dev/null 2>&1 || true

@@ -37,6 +37,13 @@ jobs:
       - name: Secret scan (gitleaks)
         uses: gitleaks/gitleaks-action@v2
         env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
+      - uses: azure/setup-helm@v4
+      - name: Render Helm charts with our values
+        run: |
+          mkdir .rendered
+          for c in prometheus:prometheus-30.0.1 grafana:grafana-10.5.15 loki:loki-7.7.0 fluent-bit:fluent-bit-0.58.3; do
+            helm template "pv-${c%%:*}" "infra/charts/${c#*:}.tgz" -n pv-monitoring -f "monitoring/${c%%:*}-values.yaml" > ".rendered/${c%%:*}.yaml"
+          done
       - name: IaC scan (trivy config)
         uses: aquasecurity/trivy-action@0.33.1
         with:
@@ -44,7 +51,7 @@ jobs:
           scan-ref: .
           severity: HIGH,CRITICAL
           exit-code: "1"
-          skip-dirs: app,evidence,report
+          skip-dirs: app,evidence,report,infra/charts   # charts are scanned rendered, see pipeline.sh
 
   integration:
     needs: quality
