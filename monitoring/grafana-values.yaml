@@ -10,6 +10,12 @@ resources:
 persistence:
   enabled: true
   size: 512Mi
+# fsGroup 472 already makes the volume writable; the root chown init container failed with
+# "Permission denied" on the second rollout. Recreate avoids two Grafanas on one SQLite file.
+initChownData:
+  enabled: false
+deploymentStrategy:
+  type: Recreate
 livenessProbe:
   httpGet: {path: /api/health, port: 3000}
   initialDelaySeconds: 300
