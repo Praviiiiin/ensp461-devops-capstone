@@ -48,9 +48,11 @@ spec:
             periodSeconds: 2
             failureThreshold: 30
           readinessProbe:
+            # 2 s x 1: a dead process leaves the endpoints within about 2 s (was up to 10 s)
             httpGet: {path: /readyz, port: http}
-            periodSeconds: 5
-            failureThreshold: 2
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 1
           livenessProbe:
             httpGet: {path: /healthz, port: http}
             periodSeconds: 10
