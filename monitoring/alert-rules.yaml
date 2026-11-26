@@ -18,7 +18,7 @@ groups:
           summary: "ShortLink {{ $labels.colour }} p95 latency {{ $value | humanizeDuration }}"
       - alert: ShortLinkTargetDown
         expr: up{job=~"kubernetes-pods|kube-state-metrics"} == 0
-        for: 30s
+        for: 1m  # 30s paged on pods that were merely terminating after a scale-down
         labels: {severity: critical}
         annotations:
           summary: "Scrape target {{ $labels.pod }} is down"
