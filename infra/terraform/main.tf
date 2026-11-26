@@ -1,5 +1,7 @@
 # Platform layer for ShortLink on the OrbStack Kubernetes cluster.
 # Everything this project owns is prefixed "pv-" because the cluster is shared.
+# Helm charts are vendored in infra/charts: fetching the remote repository indexes made
+# every plan take about 5 minutes on this network.
 # State stays local and git-ignored because it contains the generated DB password.
 
 terraform {
@@ -129,11 +131,9 @@ resource "kubernetes_secret_v1" "grafana_admin" {
 # ---------------------------------------------------------------- monitoring and logging stack
 
 resource "helm_release" "prometheus" {
-  name       = "pv-prometheus"
-  namespace  = kubernetes_namespace_v1.monitoring.metadata[0].name
-  repository = "https://prometheus-community.github.io/helm-charts"
-  chart      = "prometheus"
-  version    = "30.0.1"
+  name      = "pv-prometheus"
+  namespace = kubernetes_namespace_v1.monitoring.metadata[0].name
+  chart     = "${path.module}/../charts/prometheus-30.0.1.tgz" # vendored, pinned prometheus 30.0.1
   values = [
     file("${path.module}/../../monitoring/prometheus-values.yaml"),
     yamlencode({ serverFiles = { "alerting_rules.yml" = yamldecode(file("${path.module}/../../monitoring/alert-rules.yaml")) } }),
@@ -143,32 +143,26 @@ resource "helm_release" "prometheus" {
 }
 
 resource "helm_release" "loki" {
-  name       = "pv-loki"
-  namespace  = kubernetes_namespace_v1.monitoring.metadata[0].name
-  repository = "https://grafana.github.io/helm-charts"
-  chart      = "loki"
-  version    = "7.7.0"
-  values     = [file("${path.module}/../../monitoring/loki-values.yaml")]
-  wait       = true
-  timeout    = 600
+  name      = "pv-loki"
+  namespace = kubernetes_namespace_v1.monitoring.metadata[0].name
+  chart     = "${path.module}/../charts/loki-7.7.0.tgz" # vendored, pinned loki 7.7.0
+  values    = [file("${path.module}/../../monitoring/loki-values.yaml")]
+  wait      = true
+  timeout   = 600
 }
 
 resource "helm_release" "fluent_bit" {
   name       = "pv-fluent-bit"
   namespace  = kubernetes_namespace_v1.monitoring.metadata[0].name
-  repository = "https://fluent.github.io/helm-charts"
-  chart      = "fluent-bit"
-  version    = "0.58.3"
+  chart      = "${path.module}/../charts/fluent-bit-0.58.3.tgz" # vendored, pinned fluent-bit 0.58.3
   values     = [file("${path.module}/../../monitoring/fluent-bit-values.yaml")]
   depends_on = [helm_release.loki]
 }
 
 resource "helm_release" "grafana" {
-  name       = "pv-grafana"
-  namespace  = kubernetes_namespace_v1.monitoring.metadata[0].name
-  repository = "https://grafana.github.io/helm-charts"
-  chart      = "grafana"
-  version    = "10.5.15"
+  name      = "pv-grafana"
+  namespace = kubernetes_namespace_v1.monitoring.metadata[0].name
+  chart     = "${path.module}/../charts/grafana-10.5.15.tgz" # vendored, pinned grafana 10.5.15
   values = [
     file("${path.module}/../../monitoring/grafana-values.yaml"),
     yamlencode({
